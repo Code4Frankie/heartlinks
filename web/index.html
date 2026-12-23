@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HeartLink</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/logo.png">
+<meta name="claude:search" content="HeartLink dating app demo with a landing page and a clickable sign-up flow: account, email code, intention, profile, Compatibility DNA and home. Plum and pink design.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"></head><body>
+
+<section id="home">
+<div class="hero">
+ <div class="brand"><img src="assets/logo.png" alt="">HeartLink</div>
+ <div class="split">
+  <div><h1>Meet. Connect. Discover.</h1>
+   <p>Where meaningful connections begin. For adults 18 and over.</p>
+   <div class="row"><button data-go="join">Join with your invite</button><button class="alt" data-go="signin">Sign in</button></div></div>
+  <div><img class="big" src="assets/hero.jpg" alt="A couple smiling close together in front of a glowing globe"></div>
+ </div>
+</div>
+<div class="cats"><h2>What are you looking for?</h2><figure><img src="assets/friendship.jpg" alt=""><figcaption>Friendship</figcaption></figure><figure><img src="assets/casual.jpg" alt=""><figcaption>Casual dating</figcaption></figure><figure><img src="assets/serious.jpg" alt=""><figcaption>Serious relationship</figcaption></figure><figure><img src="assets/marriage.jpg" alt=""><figcaption>Marriage and life partners</figcaption></figure><figure><img src="assets/companionship.jpg" alt=""><figcaption>Companionship</figcaption></figure></div>
+<div class="why">
+ <div><b>Intention first</b><span>Say whether you want friendship, dating, marriage or company.</span></div>
+ <div><b>Reviewed profiles</b><span>A moderator checks each profile before anyone else sees it.</span></div>
+ <div><b>Safety tools</b><span>Report or block someone from their profile or your chat.</span></div>
+</div>
+</section>
+
+<main id="flow" hidden>
+<div class="row bar"><div class="brand"><img src="assets/logo.png" alt="">HeartLink</div><button class="alt" data-go="home">Exit</button></div>
+<p class="note">Demo: nothing is sent or saved. Please don’t enter real details.</p>
+
+<form id="join" novalidate>
+ <img class="cover" src="assets/join.jpg" alt="A couple laughing together"><h2>Create your account</h2>
+ <label for="em">Email address</label><input id="em" type="email" autocomplete="off">
+ <label for="pw">Password (8 characters or more)</label><input id="pw" type="password" autocomplete="new-password">
+ <label for="dob">Date of birth</label><input id="dob" type="date">
+ <label for="inv">Invite code</label><input id="inv" placeholder="Any code works in this demo">
+ <label><input id="ok" type="checkbox"> I accept the Terms and Privacy Notice</label>
+ <button class="go">Send my code</button>
+</form>
+
+<form id="signin" novalidate>
+ <h2>Sign in</h2>
+ <p class="note">Sign-in needs the server, which isn’t built yet.</p>
+ <button type="button" class="go" data-go="join">Create an account instead</button>
+</form>
+
+<form id="code" novalidate>
+ <h2>Check your email</h2>
+ <p>We sent a 6-digit code if the address can be used.</p>
+ <label for="otp">Code</label><input id="otp" inputmode="numeric" maxlength="6" placeholder="Any 6 digits in this demo">
+ <button class="go">Confirm</button>
+</form>
+
+<form id="basics" novalidate>
+ <h2>What are you here for?</h2>
+ <div class="row" id="intents"></div>
+ <label for="fn">First name</label><input id="fn">
+ <label for="city">City (approximate only)</label><input id="city">
+ <label for="meet">Who would you like to meet?</label><select id="meet"><option value="">Choose one</option><option>Women</option><option>Men</option><option>Everyone</option></select>
+ <label for="bio">Short introduction</label><textarea id="bio" rows="3" maxlength="300"></textarea>
+ <label for="ph">One photo (JPG or PNG, up to 5 MB)</label><input id="ph" type="file" accept="image/jpeg,image/png">
+ <button class="go">Continue</button>
+</form>
+
+<form id="dna" novalidate>
+ <p id="count" class="flush"></p><progress id="bar" max="4" aria-label="Questionnaire progress"></progress>
+ <h2 id="q"></h2><div id="opts"></div>
+ <p class="note">Your answers are private. Other members only see the match score.</p>
+ <button class="go">Next</button>
+</form>
+
+<div id="done" hidden>
+ <h2 id="hi"></h2>
+ <p class="note">Your profile is waiting for review. Others can’t see it until a moderator approves it.</p>
+ <p id="sum"></p>
+ <button class="go" data-go="home">Back to the start</button>
+</div>
+<p id="err" role="alert"></p>
+</main>
+
+<script src="app.js"></script>
+</body></html>
