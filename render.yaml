@@ -14,3 +14,13 @@ services:
         value: "22"
       - key: CORS_ORIGIN
         sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: INVITE_CODES
+        sync: false

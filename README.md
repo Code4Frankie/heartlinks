@@ -11,3 +11,8 @@
     cd ~/Documents/Devs/heartlink
     unzip -o ~/Downloads/heartlink-VN.zip -d .
     git add -A && git commit -m "VN" && git push
+
+## Auth (V2)
+`POST /auth/register`, `/auth/verify`, `/auth/login`, `/auth/password`, `GET /auth/me`, `GET /admin/audit`.
+Locally, with no `MONGODB_URI`, data stays in memory, the invite code is `DEV-INVITE` and codes print in the terminal.
+Production needs `MONGODB_URI`, `JWT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` and `INVITE_CODES`.
