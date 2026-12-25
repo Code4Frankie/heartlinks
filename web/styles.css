@@ -38,3 +38,5 @@ ul.grid{list-style:none}
 details{border-bottom:1px solid var(--line);padding:14px 0}summary{font-weight:600;cursor:pointer}
 .cta{text-align:center;padding:56px 6%;background:linear-gradient(160deg,#43105f,#8d0f62);color:#fff}
 footer{text-align:center;padding:32px 6%;background:#21063a;color:#fff}footer a{color:#ff9fcb}
+.feature{display:flex;flex-wrap:wrap;gap:32px;align-items:center}.feature>*{flex:1 1 280px}.feature img{width:100%;max-width:100%;border-radius:24px 120px 24px 120px}
+.cta{background:linear-gradient(rgba(33,6,58,.72),rgba(33,6,58,.72)),url(assets/sunset.jpg) center/cover}
