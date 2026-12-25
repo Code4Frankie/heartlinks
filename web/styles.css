@@ -41,3 +41,4 @@ footer{text-align:center;padding:32px 6%;background:#21063a;color:#fff}footer a{
 .feature{display:flex;flex-wrap:wrap;gap:32px;align-items:center}.feature>*{flex:1 1 280px}.feature img{width:100%;max-width:100%;border-radius:24px 120px 24px 120px}
 .cta{background:linear-gradient(rgba(33,6,58,.72),rgba(33,6,58,.72)),url(assets/sunset.jpg) center/cover}
 .banner{display:block;width:100%;height:clamp(180px,38vw,320px);object-fit:cover;border-radius:24px;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0}.card button{margin:6px 6px 0 0}.msg{background:var(--card);border-radius:14px;padding:8px 12px;margin:8px 40px 8px 0;overflow-wrap:anywhere}.msg.mine{background:var(--tint);margin:8px 0 8px 40px}

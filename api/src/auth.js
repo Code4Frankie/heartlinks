@@ -32,7 +32,7 @@ export function requireRole({ store, config }, ...roles) {
       return fail(res, 401, 'SIGN_IN_REQUIRED', 'Please sign in.');
     }
     const account = await store.findById(claims.sub);
-    if (!account || account.tokenVersion !== claims.v) return fail(res, 401, 'SIGN_IN_REQUIRED', 'Please sign in.');
+    if (!account || account.suspended || account.tokenVersion !== claims.v) return fail(res, 401, 'SIGN_IN_REQUIRED', 'Please sign in.');
     // Outside your role looks the same as a missing page.
     if (roles.length && !roles.includes(account.role)) return fail(res, 404, 'NOT_FOUND', 'Not found.');
     req.account = account;
@@ -45,7 +45,7 @@ export function authRoutes({ store, config, sendCode }) {
   const rounds = config.env === 'test' ? 4 : 12;
   const dummyHash = bcrypt.hashSync('not-a-real-password', rounds);
   const audit = (req, who, action) => store.audit({ who, action, ip: req.ip });
-  const sign = (a) => jwt.sign({ sub: a.id, v: a.tokenVersion }, config.jwtSecret, { expiresIn: '15m' });
+  const sign = (a) => jwt.sign({ sub: a.id, v: a.tokenVersion }, config.jwtSecret, { expiresIn: '1h' });
   const check = (name) => (req, res, next) => {
     const { value, error } = schemas[name].validate(req.body ?? {});
     if (error) return fail(res, 400, 'INVALID_INPUT', `Check the ${error.details[0].path.join('.') || 'request'} field.`);
@@ -91,7 +91,7 @@ export function authRoutes({ store, config, sendCode }) {
     const account = await store.findByEmail(req.body.email);
     const passwordOk = await bcrypt.compare(req.body.password, account?.passwordHash ?? dummyHash);
     const locked = account?.lockedUntil > new Date();
-    if (!account || !account.verified || locked || !passwordOk) {
+    if (!account || !account.verified || account.suspended || locked || !passwordOk) {
       if (account && !locked && !passwordOk && (await store.increment(account.id, 'failures')) >= 5) {
         await store.update(account.id, { failures: 0, lockedUntil: new Date(Date.now() + 15 * MINUTE) });
         await audit(req, account.id, 'lockout');

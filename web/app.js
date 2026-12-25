@@ -8,9 +8,15 @@ function show(v){
 ['Serious relationship','Friendship','Casual dating','Marriage / life partner','Companionship'].forEach(t=>
  $('intents').insertAdjacentHTML('beforeend',`<label class="chip"><input type="checkbox" value="${t}"><span>${t}</span></label>`));
 const Q=[['What matters most to you in a partner?',['Shared faith and values','Ambition and goals','Kindness and patience','Humour and fun']],
+['Where do you want to be in five years?',['Raising a family','Growing my career','Running my own business','Still exploring']],
 ['How do you like to spend a free weekend?',['Quietly at home','Out with friends','Somewhere new','Working on a project']],
 ['When you disagree, what do you do?',['Talk it out at once','Take time, then talk','Look for a compromise','Let small things go']],
-['How often do you like to hear from someone close?',['Through the day','Once a day','A few times a week','It depends']]];
+['When are you at your best?',['Early morning','Daytime','Evening','Late night']],
+['How active are you?',['Very active','Fairly active','Now and then','I prefer to relax']],
+['How often do you like to hear from someone close?',['Through the day','Once a day','A few times a week','It depends']],
+['How do you prefer to talk?',['Text','Voice calls','Video calls','In person']]];
+['Music','Food','Films','Sport','Travel','Reading','Faith','Business','Art','Tech'].forEach(t=>
+ $('interests').insertAdjacentHTML('beforeend',`<label class="chip"><input type="checkbox" value="${t}"><span>${t}</span></label>`));
 let n=0,pick=null;
 function ask(){
  pick=null;$('count').textContent=`Question ${n+1} of ${Q.length}`;$('bar').value=n+1;$('q').textContent=Q[n][0];$('opts').textContent='';
@@ -42,7 +48,7 @@ function done(){
  $('sum').textContent=`${profile.city} · Looking for: ${profile.intentions.join(', ').toLowerCase()}`;
 }
 function next(){
- if(!profile||!profile.hasPhoto)return show('basics');
+ if(!profile||!profile.hasPhoto||!profile.gender)return show('basics');
  if(!profile.hasDna){n=0;answers.length=0;ask();return show('dna')}
  done();
 }
@@ -67,8 +73,9 @@ on('signin',async()=>{
  $('lpw').value='';({profile}=await api('/profile'));next()});
 on('basics',async()=>{
  const intentions=[...document.querySelectorAll('#intents input:checked')].map(i=>i.value);
- const body={firstName:$('fn').value.trim(),city:$('city').value.trim(),meet:$('meet').value,bio:$('bio').value.trim(),intentions};
+ const body={firstName:$('fn').value.trim(),city:$('city').value.trim(),meet:$('meet').value,bio:$('bio').value.trim(),intentions,gender:$('gender').value,interests:[...document.querySelectorAll('#interests input:checked')].map(i=>i.value)};
  const f=$('ph').files[0];
+ if(!body.gender||!body.interests.length||body.interests.length>5)return'Choose your gender and 1 to 5 interests.';
  if(!intentions.length||!body.firstName||!body.city||!body.meet||!body.bio)return'Choose an intention and fill in every field.';
  if(!f||!['image/jpeg','image/png'].includes(f.type)||f.size>5e6)return'Add a JPG or PNG photo under 5 MB.';
  await api('/profile','PUT',body);

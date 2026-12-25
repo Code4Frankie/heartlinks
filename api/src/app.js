@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { authRoutes, requireRole } from './auth.js';
 import { profileRoutes } from './profile.js';
+import { modRoutes, socialRoutes } from './social.js';
 
 export function createApp({ config, store, sendCode }) {
   const app = express();
@@ -16,6 +17,9 @@ export function createApp({ config, store, sendCode }) {
   app.use('/auth', authRoutes({ config, store, sendCode }));
   app.use('/profile', profileRoutes({ config, store }));
   app.get('/admin/audit', requireRole({ config, store }, 'admin'), async (req, res) => res.json(await store.listAudits()));
+
+  app.use('/mod', modRoutes({ config, store }));
+  app.use(socialRoutes({ config, store }));
 
   app.use((req, res) => res.status(404).json({ errorCode: 'NOT_FOUND', message: 'Not found.' }));
   app.use((err, req, res, _next) => {

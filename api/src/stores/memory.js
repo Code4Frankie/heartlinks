@@ -5,10 +5,23 @@ export function memoryStore() {
   let next = 1;
   const profiles = new Map();
   const photos = new Map();
+  const tables = {};
+  const rows = (name) => (tables[name] ??= []);
+  const match = (query) => (row) => Object.entries(query).every(([k, v]) => row[k] === v);
   return {
+    add: async (name, row) => { rows(name).push({ ...row }); },
+    find: async (name, query) => rows(name).filter(match(query)),
+    put: async (name, key, changes) => {
+      const row = rows(name).find(match(key));
+      if (row) Object.assign(row, changes);
+      else rows(name).push({ ...key, ...changes });
+    },
+    setMany: async (name, query, changes) => rows(name).filter(match(query)).forEach((r) => Object.assign(r, changes)),
+    listProfiles: async (status) => [...profiles].filter(([, p]) => p.status === status).map(([userId, p]) => ({ ...p, userId })),
+    getPhoto: async (userId) => photos.get(userId) ?? null,
     getProfile: async (userId) => profiles.get(userId) ?? null,
     saveProfile: async (userId, changes) => {
-      profiles.set(userId, { ...profiles.get(userId), ...changes });
+      profiles.set(userId, { ...profiles.get(userId), ...changes, userId });
       return profiles.get(userId);
     },
     savePhoto: async (userId, file) => { photos.set(userId, file); },

@@ -36,7 +36,7 @@
   <li><b>Join with your invite</b><span>Sign up with your email and confirm you are 18 or older.</span></li>
   <li><b>Tell us about you</b><span>Choose your intention, add a photo and answer the Compatibility DNA questions.</span></li>
   <li><b>Get reviewed</b><span>Your profile stays private until a moderator approves it.</span></li>
-  <li><b>Connect</b><span>Coming during the pilot: matches and chat, which opens only when you both say yes.</span></li>
+  <li><b>Connect</b><span>See your matches, and chat once you both say yes.</span></li>
  </ol>
 </div></div>
 <div class="wrap" id="safety">
@@ -101,6 +101,8 @@
  <div class="row" id="intents"></div>
  <label for="fn">First name</label><input id="fn">
  <label for="city">City (approximate only)</label><input id="city">
+ <label for="gender">I am a</label><select id="gender"><option value="">Choose one</option><option>Woman</option><option>Man</option></select>
+ <p><b>Interests (up to 5)</b></p><div class="row" id="interests"></div>
  <label for="meet">Who would you like to meet?</label><select id="meet"><option value="">Choose one</option><option>Women</option><option>Men</option><option>Everyone</option></select>
  <label for="bio">Short introduction</label><textarea id="bio" rows="3" maxlength="300"></textarea>
  <label for="ph">One photo (JPG or PNG, up to 5 MB)</label><input id="ph" type="file" accept="image/jpeg,image/png">
@@ -108,7 +110,7 @@
 </form>
 
 <form id="dna" novalidate>
- <p id="count" class="flush"></p><progress id="bar" max="4" aria-label="Questionnaire progress"></progress>
+ <p id="count" class="flush"></p><progress id="bar" max="8" aria-label="Questionnaire progress"></progress>
  <h2 id="q"></h2><div id="opts"></div>
  <p class="note">Your answers are private. Other members only see the match score.</p>
  <button class="go">Next</button>
@@ -124,4 +126,5 @@
 </main>
 
 <script src="app.js"></script>
+<script src="social.js"></script>
 </body></html>

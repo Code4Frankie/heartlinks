@@ -85,10 +85,10 @@ test('audit log is admin only and holds no email', async () => {
 
 test('profile, DNA and photo are saved; answers stay private', async () => {
   const { api, token } = await member();
-  const body = { firstName: 'Ada', city: 'Lagos', bio: 'Hello', meet: 'Everyone', intentions: ['Friendship'] };
+  const body = { gender: 'Woman', interests: ['Music'], firstName: 'Ada', city: 'Lagos', bio: 'Hello', meet: 'Everyone', intentions: ['Friendship'] };
   expect((await api.get('/profile')).status).toBe(401);
   expect((await api.put('/profile').set(bearer(token)).send(body)).body.profile.status).toBe('pending');
-  const dnaRes = await api.put('/profile/dna').set(bearer(token)).send({ answers: [0, 1, 2, 3] });
+  const dnaRes = await api.put('/profile/dna').set(bearer(token)).send({ answers: [0, 1, 2, 3, 0, 1, 2, 3] });
   expect(dnaRes.body.profile.hasDna).toBe(true);
   expect(dnaRes.body.profile.dnaAnswers).toBeUndefined();
   const photo = (data) => api.put('/profile/photo').set(bearer(token)).set('Content-Type', 'image/jpeg').send(data);
@@ -100,4 +100,31 @@ test('several web addresses can be allowed', async () => {
   const config = loadConfig({ NODE_ENV: 'test', CORS_ORIGIN: 'http://localhost:3000,https://example.com' });
   const res = await request(createApp({ config, store: memoryStore() })).get('/health').set('Origin', 'https://example.com');
   expect(res.headers['access-control-allow-origin']).toBe('https://example.com');
+});
+
+test('approval, mutual interest, chat, block and moderator access', async () => {
+  const { api, codes, store } = setup();
+  const join = async (email, gender, meet) => {
+    await api.post('/auth/register').send({ ...signup, email });
+    const { token } = (await api.post('/auth/verify').send({ ...person, email, code: codes.at(-1) })).body;
+    const { id } = (await api.get('/auth/me').set(bearer(token))).body;
+    await api.put('/profile').set(bearer(token)).send({ gender, meet, firstName: 'T', city: 'Lagos', bio: 'Hi', interests: ['Music'], intentions: ['Friendship'] });
+    await api.put('/profile/dna').set(bearer(token)).send({ answers: [0, 0, 0, 0, 0, 0, 0, 0] });
+    return { id, auth: bearer(token) };
+  };
+  const a = await join('a@example.com', 'Woman', 'Men');
+  const b = await join('b@example.com', 'Man', 'Women');
+  const found = async () => (await api.get('/discover').set(a.auth)).body.members;
+  expect(await found()).toHaveLength(0);
+  expect((await api.get('/mod/queue').set(a.auth)).status).toBe(404);
+  await store.saveProfile(a.id, { status: 'approved' });
+  await store.saveProfile(b.id, { status: 'approved' });
+  expect((await found())[0].match.total).toBe(100);
+  await api.post(`/interest/${b.id}`).set(a.auth).send({ liked: true });
+  expect((await api.post(`/messages/${b.id}`).set(a.auth).send({ text: 'hi' })).status).toBe(404);
+  expect((await api.post(`/interest/${a.id}`).set(b.auth).send({ liked: true })).body.connected).toBe(true);
+  expect((await api.post(`/messages/${b.id}`).set(a.auth).send({ text: 'hi' })).status).toBe(201);
+  expect((await api.get('/connections').set(b.auth)).body.members[0].unread).toBe(1);
+  await api.post(`/block/${a.id}`).set(b.auth);
+  expect((await api.get(`/messages/${b.id}`).set(a.auth)).status).toBe(404);
 });

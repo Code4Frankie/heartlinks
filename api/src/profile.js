@@ -3,13 +3,16 @@ import Joi from 'joi';
 import { requireRole } from './auth.js';
 
 export const INTENTIONS = ['Serious relationship', 'Friendship', 'Casual dating', 'Marriage / life partner', 'Companionship'];
+export const INTERESTS = ['Music', 'Food', 'Films', 'Sport', 'Travel', 'Reading', 'Faith', 'Business', 'Art', 'Tech'];
 const text = (max) => Joi.string().trim().min(1).max(max).required();
 const basics = Joi.object({
   firstName: text(40), city: text(60), bio: text(300),
+  gender: Joi.string().valid('Woman', 'Man').required(),
+  interests: Joi.array().items(Joi.string().valid(...INTERESTS)).min(1).max(5).unique().required(),
   meet: Joi.string().valid('Women', 'Men', 'Everyone').required(),
   intentions: Joi.array().items(Joi.string().valid(...INTENTIONS)).min(1).unique().required(),
 });
-const dna = Joi.object({ answers: Joi.array().items(Joi.number().integer().min(0).max(3)).length(4).required() });
+const dna = Joi.object({ answers: Joi.array().items(Joi.number().integer().min(0).max(3)).length(8).required() });
 const invalid = (res, message) => res.status(400).json({ errorCode: 'INVALID_INPUT', message });
 
 export function profileRoutes({ store, config }) {
@@ -18,8 +21,8 @@ export function profileRoutes({ store, config }) {
 
   // Raw DNA answers are never sent back, only whether they exist.
   const view = (p) => p && {
-    firstName: p.firstName, city: p.city, bio: p.bio, meet: p.meet, intentions: p.intentions,
-    status: p.status, hasDna: Boolean(p.dnaAnswers?.length), hasPhoto: Boolean(p.hasPhoto),
+    firstName: p.firstName, city: p.city, bio: p.bio, meet: p.meet, gender: p.gender, interests: p.interests, intentions: p.intentions,
+    status: p.status, hasDna: p.dnaAnswers?.length === 8, hasPhoto: Boolean(p.hasPhoto),
   };
   // Every change goes back to moderator review.
   const save = async (req, res, changes) => {
