@@ -82,3 +82,22 @@ test('audit log is admin only and holds no email', async () => {
   expect(res.status).toBe(200);
   expect(JSON.stringify(res.body)).not.toContain(person.email);
 });
+
+test('profile, DNA and photo are saved; answers stay private', async () => {
+  const { api, token } = await member();
+  const body = { firstName: 'Ada', city: 'Lagos', bio: 'Hello', meet: 'Everyone', intentions: ['Friendship'] };
+  expect((await api.get('/profile')).status).toBe(401);
+  expect((await api.put('/profile').set(bearer(token)).send(body)).body.profile.status).toBe('pending');
+  const dnaRes = await api.put('/profile/dna').set(bearer(token)).send({ answers: [0, 1, 2, 3] });
+  expect(dnaRes.body.profile.hasDna).toBe(true);
+  expect(dnaRes.body.profile.dnaAnswers).toBeUndefined();
+  const photo = (data) => api.put('/profile/photo').set(bearer(token)).set('Content-Type', 'image/jpeg').send(data);
+  expect((await photo(Buffer.from('not a photo'))).status).toBe(400);
+  expect((await photo(Buffer.from([0xff, 0xd8, 0xff, 0xe0]))).body.profile.hasPhoto).toBe(true);
+});
+
+test('several web addresses can be allowed', async () => {
+  const config = loadConfig({ NODE_ENV: 'test', CORS_ORIGIN: 'http://localhost:3000,https://example.com' });
+  const res = await request(createApp({ config, store: memoryStore() })).get('/health').set('Origin', 'https://example.com');
+  expect(res.headers['access-control-allow-origin']).toBe('https://example.com');
+});

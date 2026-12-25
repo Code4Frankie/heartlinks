@@ -3,7 +3,15 @@ export function memoryStore() {
   const accounts = new Map();
   const audits = [];
   let next = 1;
+  const profiles = new Map();
+  const photos = new Map();
   return {
+    getProfile: async (userId) => profiles.get(userId) ?? null,
+    saveProfile: async (userId, changes) => {
+      profiles.set(userId, { ...profiles.get(userId), ...changes });
+      return profiles.get(userId);
+    },
+    savePhoto: async (userId, file) => { photos.set(userId, file); },
     findByEmail: async (email) => [...accounts.values()].find((a) => a.email === email) ?? null,
     findById: async (id) => accounts.get(id) ?? null,
     create: async (data) => {

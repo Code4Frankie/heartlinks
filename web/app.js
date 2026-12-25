@@ -17,30 +17,66 @@ function ask(){
  Q[n][1].forEach(t=>{const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=t;b.setAttribute('aria-pressed','false');
   b.onclick=()=>{pick=t;[...$('opts').children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)))};$('opts').append(b)});
 }
-function age(s){const d=new Date(s),t=new Date();let a=t.getFullYear()-d.getFullYear();
- if(t<new Date(t.getFullYear(),d.getUTCMonth(),d.getUTCDate()))a--;return a}
-function on(id,fn){$(id).onsubmit=e=>{e.preventDefault();const m=fn();$('err').textContent=m||''}}
-let under=false;
-on('join',()=>{
- if(under)return'You must be 18 or older to use HeartLink.';
- if(!/^\S+@\S+\.\S+$/.test($('em').value))return'Enter an email address like name@example.com.';
- if($('pw').value.length<8)return'Use a password of at least 8 characters.';
- if(!$('dob').value)return'Enter your date of birth.';
- if(age($('dob').value)<18){under=true;return'You must be 18 or older to use HeartLink.'}
- if(!$('inv').value.trim())return'Enter your invite code.';
+const API='https://heartlink-3jm1.onrender.com';
+let token='',creds=null,profile=null;
+const answers=[];
+async function api(path,method='GET',body,type='application/json'){
+ const headers={};
+ if(body)headers['Content-Type']=type;
+ if(token)headers.Authorization=`Bearer ${token}`;
+ let res;
+ try{res=await fetch(API+path,{method,headers,body:body&&type==='application/json'?JSON.stringify(body):body})}
+ catch{throw new Error('Could not reach the server. Try again in a minute.')}
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.message||'Something went wrong. Please try again.');
+ return data;
+}
+function on(id,fn){$(id).onsubmit=async e=>{
+ e.preventDefault();const b=e.submitter||$(id).querySelector('button.go');
+ b.disabled=true;$('err').textContent='Please wait. The server can take a minute to wake up.';
+ try{const m=await fn();$('err').textContent=m||''}catch(x){$('err').textContent=x.message}
+ b.disabled=false;
+}}
+function done(){
+ show('done');$('hi').textContent=`Welcome, ${profile.firstName}`;
+ $('sum').textContent=`${profile.city} · Looking for: ${profile.intentions.join(', ').toLowerCase()}`;
+}
+function next(){
+ if(!profile||!profile.hasPhoto)return show('basics');
+ if(!profile.hasDna){n=0;answers.length=0;ask();return show('dna')}
+ done();
+}
+async function shrink(file){
+ const img=await createImageBitmap(file),k=Math.min(1,1024/Math.max(img.width,img.height));
+ const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ return new Promise(r=>c.toBlob(r,'image/jpeg',0.82));
+}
+on('join',async()=>{
+ const email=$('em').value.trim(),password=$('pw').value,dateOfBirth=$('dob').value,inviteCode=$('inv').value.trim();
+ if(!email||password.length<8||!dateOfBirth||!inviteCode)return'Fill in every field. Passwords need at least 8 characters.';
  if(!$('ok').checked)return'Accept the Terms and Privacy Notice to continue.';
- $('pw').value='';show('code')});
-on('code',()=>{if(!/^\d{6}$/.test($('otp').value))return'Enter the 6-digit code.';show('basics')});
-on('basics',()=>{
- if(!document.querySelector('#intents input:checked'))return'Choose at least one intention.';
- if(!$('fn').value.trim()||!$('city').value.trim()||!$('meet').value||!$('bio').value.trim())return'Fill in your name, city, who you want to meet and your introduction.';
+ await api('/auth/register','POST',{email,password,dateOfBirth,inviteCode,acceptTerms:true});
+ creds={email,password};$('pw').value='';show('code')});
+on('code',async()=>{
+ const code=$('otp').value.trim();
+ if(!/^\d{6}$/.test(code))return'Enter the 6-digit code.';
+ ({token}=await api('/auth/verify','POST',{...creds,code}));creds=null;profile=null;next()});
+on('signin',async()=>{
+ ({token}=await api('/auth/login','POST',{email:$('lem').value.trim(),password:$('lpw').value}));
+ $('lpw').value='';({profile}=await api('/profile'));next()});
+on('basics',async()=>{
+ const intentions=[...document.querySelectorAll('#intents input:checked')].map(i=>i.value);
+ const body={firstName:$('fn').value.trim(),city:$('city').value.trim(),meet:$('meet').value,bio:$('bio').value.trim(),intentions};
  const f=$('ph').files[0];
- if(!f)return'Add one photo.';
- if(!['image/jpeg','image/png'].includes(f.type)||f.size>5e6)return'Choose a JPG or PNG under 5 MB.';
- n=0;ask();show('dna')});
-on('dna',()=>{
+ if(!intentions.length||!body.firstName||!body.city||!body.meet||!body.bio)return'Choose an intention and fill in every field.';
+ if(!f||!['image/jpeg','image/png'].includes(f.type)||f.size>5e6)return'Add a JPG or PNG photo under 5 MB.';
+ await api('/profile','PUT',body);
+ ({profile}=await api('/profile/photo','PUT',await shrink(f),'image/jpeg'));
+ next()});
+on('dna',async()=>{
  if(!pick)return'Choose an answer.';
- if(++n<Q.length){ask();return}
- show('done');$('hi').textContent=`Welcome, ${$('fn').value.trim()}`;
- $('sum').textContent=`${$('city').value.trim()} · Looking for: ${[...document.querySelectorAll('#intents input:checked')].map(i=>i.value.toLowerCase()).join(', ')}`});
+ answers[n]=Q[n][1].indexOf(pick);
+ if(n<Q.length-1){n++;ask();return}
+ ({profile}=await api('/profile/dna','PUT',{answers}));done()});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));

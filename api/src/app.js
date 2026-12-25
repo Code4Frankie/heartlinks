@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { authRoutes, requireRole } from './auth.js';
+import { profileRoutes } from './profile.js';
 
 export function createApp({ config, store, sendCode }) {
   const app = express();
@@ -13,6 +14,7 @@ export function createApp({ config, store, sendCode }) {
   app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
   app.use('/auth', authRoutes({ config, store, sendCode }));
+  app.use('/profile', profileRoutes({ config, store }));
   app.get('/admin/audit', requireRole({ config, store }, 'admin'), async (req, res) => res.json(await store.listAudits()));
 
   app.use((req, res) => res.status(404).json({ errorCode: 'NOT_FOUND', message: 'Not found.' }));

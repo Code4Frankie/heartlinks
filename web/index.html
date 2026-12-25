@@ -28,28 +28,29 @@
 
 <main id="flow" hidden>
 <div class="row bar"><div class="brand"><img src="assets/logo.png" alt="">HeartLink</div><button class="alt" data-go="home">Exit</button></div>
-<p class="note">Demo: nothing is sent or saved. Please don’t enter real details.</p>
+<p class="note">Test version: please don’t use real personal details yet.</p>
 
 <form id="join" novalidate>
  <img class="cover" src="assets/join.jpg" alt="A couple laughing together"><h2>Create your account</h2>
  <label for="em">Email address</label><input id="em" type="email" autocomplete="off">
  <label for="pw">Password (8 characters or more)</label><input id="pw" type="password" autocomplete="new-password">
  <label for="dob">Date of birth</label><input id="dob" type="date">
- <label for="inv">Invite code</label><input id="inv" placeholder="Any code works in this demo">
+ <label for="inv">Invite code</label><input id="inv" autocomplete="off">
  <label><input id="ok" type="checkbox"> I accept the Terms and Privacy Notice</label>
  <button class="go">Send my code</button>
 </form>
 
 <form id="signin" novalidate>
  <h2>Sign in</h2>
- <p class="note">Sign-in needs the server, which isn’t built yet.</p>
- <button type="button" class="go" data-go="join">Create an account instead</button>
+ <label for="lem">Email address</label><input id="lem" type="email" autocomplete="username">
+ <label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password">
+ <button class="go">Sign in</button>
 </form>
 
 <form id="code" novalidate>
  <h2>Check your email</h2>
  <p>We sent a 6-digit code if the address can be used.</p>
- <label for="otp">Code</label><input id="otp" inputmode="numeric" maxlength="6" placeholder="Any 6 digits in this demo">
+ <label for="otp">Code</label><input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
  <button class="go">Confirm</button>
 </form>
 

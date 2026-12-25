@@ -18,12 +18,26 @@ const Audit = mongoose.model('Audit', new mongoose.Schema({
   who: String, action: String, ip: String, at: { type: Date, default: Date.now },
 }));
 
+const Profile = mongoose.model('Profile', new mongoose.Schema({
+  userId: { type: String, required: true, unique: true },
+  firstName: String, city: String, bio: String, meet: String, intentions: [String],
+  dnaAnswers: [Number], hasPhoto: Boolean, status: String,
+}, { timestamps: true }));
+
+const Photo = mongoose.model('Photo', new mongoose.Schema({
+  userId: { type: String, required: true, unique: true }, data: Buffer,
+}, { timestamps: true }));
+
 const plain = (doc) => (doc ? { ...doc, id: String(doc._id) } : null);
 
 export async function mongoStore(uri) {
   await mongoose.connect(uri);
-  await Account.init(); // creates the unique email index
+  await Promise.all([Account.init(), Profile.init(), Photo.init()]); // creates the unique indexes
+  const upsert = { upsert: true, returnDocument: 'after' };
   return {
+    getProfile: async (userId) => Profile.findOne({ userId }).lean(),
+    saveProfile: async (userId, changes) => Profile.findOneAndUpdate({ userId }, changes, upsert).lean(),
+    savePhoto: async (userId, data) => { await Photo.findOneAndUpdate({ userId }, { data }, upsert); },
     findByEmail: async (email) => plain(await Account.findOne({ email }).lean()),
     findById: async (id) => (mongoose.isValidObjectId(id) ? plain(await Account.findById(id).lean()) : null),
     create: async (data) => plain((await Account.create(data)).toObject()),
