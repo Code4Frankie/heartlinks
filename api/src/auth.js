@@ -11,7 +11,7 @@ const email = Joi.string().email({ tlds: false }).lowercase().trim().max(254).re
 const newPassword = Joi.string().min(8).max(72).required();
 const password = Joi.string().max(72).required();
 const schemas = {
-  register: Joi.object({ email, password: newPassword, dateOfBirth: Joi.date().iso().max('now').required(), inviteCode: Joi.string().required(), acceptTerms: Joi.boolean().valid(true).required() }),
+  register: Joi.object({ email, password: newPassword, dateOfBirth: Joi.date().iso().max('now').required(), inviteCode: Joi.any().strip(), acceptTerms: Joi.boolean().valid(true).required() }),
   verify: Joi.object({ email, password, code: Joi.string().pattern(/^\d{6}$/).required() }),
   login: Joi.object({ email, password }),
   resend: Joi.object({ email }),
@@ -71,19 +71,19 @@ export function authRoutes({ store, config, sendCode }) {
 
   router.post('/register', check('register'), async (req, res) => {
     await audit(req, 'unknown', 'code_request');
-    const { email: address, password: secret, dateOfBirth, inviteCode } = req.body;
+    const { email: address, password: secret, dateOfBirth } = req.body;
     if (!isAdult(dateOfBirth)) return fail(res, 400, 'UNDERAGE', 'You must be 18 or older to use HeartLink.');
-    if (!config.inviteCodes.includes(inviteCode)) return fail(res, 400, 'INVALID_INVITE', 'That invite code is not valid.');
 
     // Same work and same reply whether or not the account exists.
     const passwordHash = await bcrypt.hash(secret, rounds);
     const existing = await store.findByEmail(address);
     if (!existing?.verified) {
-      const { code, fields } = newCode(6);
+      // Asking twice within a minute keeps the first code, so nobody can flood an address with emails.
+      const { code, fields } = existing && sentRecently(existing) ? {} : newCode(6);
       const data = { email: address, passwordHash, birthDate: dateOfBirth, ...fields };
       const account = existing ? await store.update(existing.id, data) : await store.create(data);
       await audit(req, account.id, 'register');
-      sendCode(address, code).catch((err) => console.error(err.message));
+      if (code) sendCode(address, code).catch((err) => console.error(err.message));
     }
     res.status(202).json({ message: 'We sent a 6-digit code if the address can be used.' });
   });

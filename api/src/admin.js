@@ -1,12 +1,9 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
-import Joi from 'joi';
 import { requireRole } from './auth.js';
 
 const DAY = 24 * 60 * 60_000;
 const ROLES = ['member', 'moderator', 'admin'];
 const missing = (res) => res.status(404).json({ errorCode: 'NOT_FOUND', message: 'Not found.' });
-const address = Joi.string().email({ tlds: false }).lowercase().trim().max(254).required();
 
 // PRD section 8: failed sign-ins, code bursts, bulk exports and role changes, over the last day.
 const RULES = [
@@ -24,21 +21,7 @@ export function findAlerts(audits) {
   }).sort((a, b) => b.last - a.last);
 }
 
-export function inviteRoutes({ store, config }) {
-  const router = Router();
-  router.use(rateLimit({ windowMs: 60 * 60_000, limit: 5, skip: () => config.env === 'test',
-    message: { errorCode: 'TOO_MANY_REQUESTS', message: 'Too many requests. Try again later.' } }));
-  // Same reply whether or not the address has asked before.
-  router.post('/', async (req, res) => {
-    const { value, error } = address.validate(req.body?.email);
-    if (error) return res.status(400).json({ errorCode: 'INVALID_INPUT', message: 'Check the email address.' });
-    if (!(await store.find('invites', { email: value })).length) await store.put('invites', { email: value }, { at: new Date(), sent: false });
-    res.status(202).json({ message: 'Thank you. We will email you if we can offer you a place.' });
-  });
-  return router;
-}
-
-export function adminRoutes({ store, config, sendCode }) {
+export function adminRoutes({ store, config }) {
   const router = Router();
   router.use(requireRole({ store, config }, 'admin'));
   const audit = (req, who, action) => store.audit({ who, action, ip: req.ip });
@@ -53,24 +36,6 @@ export function adminRoutes({ store, config, sendCode }) {
     await store.update(account.id, { role: req.body.role });
     await audit(req, account.id, `role_set_${req.body.role}`);
     res.json({ role: req.body.role });
-  });
-
-  router.get('/invites', async (req, res) => {
-    const waiting = await store.find('invites', { sent: false });
-    res.json({ invites: waiting.map(({ email, at }) => ({ email, at })) });
-  });
-
-  router.post('/invites', async (req, res) => {
-    const email = String(req.body?.email ?? '');
-    if (!(await store.find('invites', { email, sent: false })).length) return missing(res);
-    if (req.body.send === true) {
-      await sendCode(email, config.inviteCodes[0], 'invite');
-      await store.put('invites', { email }, { sent: true });
-    } else {
-      await store.remove('invites', { email });
-    }
-    await audit(req, req.account.id, req.body.send === true ? 'invite_sent' : 'invite_declined');
-    res.json({ done: true });
   });
 
   return router;

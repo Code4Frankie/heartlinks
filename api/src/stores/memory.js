@@ -20,7 +20,6 @@ export function memoryStore() {
     remove: async (name, query) => { tables[name] = rows(name).filter((row) => !match(query)(row)); },
     // Reports about the member stay on file, closed, as a safety record.
     deleteAccount: async (id) => {
-      tables.invites = rows('invites').filter((r) => r.email !== accounts.get(id)?.email);
       profiles.delete(id);
       photos.delete(id);
       for (const name of ['interests', 'blocks', 'messages']) tables[name] = rows(name).filter((r) => r.from !== id && r.to !== id);

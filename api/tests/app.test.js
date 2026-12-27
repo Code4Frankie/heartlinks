@@ -9,7 +9,7 @@ import { cleanJpeg } from '../src/jpeg.js';
 import { memoryStore } from '../src/stores/memory.js';
 
 const person = { email: 'ada@example.com', password: 'long-password-1' };
-const signup = { ...person, dateOfBirth: '1995-05-05', inviteCode: 'DEV-INVITE', acceptTerms: true };
+const signup = { ...person, dateOfBirth: '1995-05-05', acceptTerms: true };
 
 function setup() {
   const store = memoryStore();
@@ -297,15 +297,12 @@ test('alerts need a pattern, not one mistake', () => {
   expect(findAlerts(failed(10))[0]).toMatchObject({ kind: 'Failed sign-ins', count: 10 });
 });
 
-test('invite requests wait for an admin', async () => {
-  const { api, a, store, codes } = await couple();
-  expect((await api.post('/invites').send({ email: 'nope' })).status).toBe(400);
-  for (let i = 0; i < 2; i += 1) expect((await api.post('/invites').send({ email: 'New@example.com' })).status).toBe(202);
-  await store.update(a.id, { role: 'admin' });
-  expect((await api.get('/admin/invites').set(a.auth)).body.invites).toHaveLength(1);
-  await api.post('/admin/invites').set(a.auth).send({ email: 'new@example.com', send: true });
-  expect(codes).toEqual(['DEV-INVITE']);
-  expect((await api.get('/admin/invites').set(a.auth)).body.invites).toHaveLength(0);
+test('anyone can sign up, and asking twice sends one email', async () => {
+  const { api, codes } = setup();
+  await api.post('/auth/register').send(signup);
+  expect((await api.post('/auth/register').send({ ...signup, inviteCode: 'from-an-old-page' })).status).toBe(202);
+  expect(codes).toHaveLength(1);
+  expect((await api.post('/auth/verify').send({ ...person, code: codes[0] })).status).toBe(200);
 });
 
 test('photos lose their location data', () => {
@@ -331,8 +328,7 @@ const ACCESS = {
   'social.js ': { member: ['GET /discover', 'GET /members/:id', 'POST /interest/:id', 'GET /connections', 'GET /messages/:id', 'POST /messages/:id',
     'POST /block/:id', 'GET /blocks', 'DELETE /block/:id', 'POST /report/:id', 'GET /photo/:id'] },
   'social.js /mod': { moderator: ['GET /queue', 'POST /profiles/:id', 'POST /reports/:from/:to', 'GET /members', 'POST /members/:id'] },
-  'admin.js /invites': { public: ['POST /'] },
-  'admin.js /admin': { admin: ['GET /audit', 'GET /alerts', 'POST /members/:id/role', 'GET /invites', 'POST /invites'] },
+  'admin.js /admin': { admin: ['GET /audit', 'GET /alerts', 'POST /members/:id/role'] },
 };
 test('every route checks the role', async () => {
   const { api, a, store } = await couple();

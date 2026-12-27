@@ -37,7 +37,6 @@ const table = (name, fields, index) => {
 };
 const tables = {
   interests: table('Interest', { from: String, to: String, liked: Boolean }, { from: 1, to: 1 }),
-  invites: table('Invite', { email: String, at: Date, sent: Boolean }, { email: 1 }),
   blocks: table('Block', { from: String, to: String }, { from: 1, to: 1 }),
   reports: table('Report', { from: String, to: String, reason: String, open: Boolean }, { open: 1 }),
   messages: table('Message', { pair: String, from: String, to: String, text: String, read: Boolean, at: Date }, { pair: 1, at: 1 }),
@@ -57,12 +56,10 @@ export async function mongoStore(uri) {
     remove: async (name, query) => { await tables[name].deleteMany(query); },
     // Reports about the member stay on file, closed, as a safety record.
     deleteAccount: async (id) => {
-      const email = (await Account.findById(id).lean())?.email;
       const either = { $or: [{ from: id }, { to: id }] };
       await Promise.all([
         Profile.deleteOne({ userId: id }), Photo.deleteOne({ userId: id }),
         ...['interests', 'blocks', 'messages'].map((name) => tables[name].deleteMany(either)),
-        tables.invites.deleteMany({ email }),
         tables.reports.updateMany({ to: id }, { $set: { open: false } }),
       ]);
       await Account.findByIdAndDelete(id); // last, so a failed attempt can be repeated

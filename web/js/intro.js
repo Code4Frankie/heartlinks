@@ -1,7 +1,7 @@
 // Opening screen. Runs before the page is drawn, so nothing flashes first.
 // It plays when someone arrives at the site or refreshes the home page, not between pages.
 (() => {
-  const SECONDS = 10;
+  const SECONDS = 5;
   const root = document.documentElement;
   root.classList.add('js');
   let seen = location.pathname !== '/'; // the answer when storage is off
@@ -16,7 +16,7 @@
     root.classList.add('intro-out');
     setTimeout(() => root.classList.remove('intro', 'intro-spin', 'intro-out'), 600);
   };
-  // The 10 seconds start once the logo can be seen.
+  // The 5 seconds start once the logo can be seen.
   const logo = new Image();
   logo.onload = () => { root.classList.add('intro-spin'); setTimeout(finish, SECONDS * 1000); };
   logo.onerror = finish;

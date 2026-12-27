@@ -1,7 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import { adminRoutes, inviteRoutes } from './admin.js';
+import { adminRoutes } from './admin.js';
 import { authRoutes } from './auth.js';
 import { profileRoutes } from './profile.js';
 import { modRoutes, socialRoutes } from './social.js';
@@ -17,8 +17,7 @@ export function createApp({ config, store, sendCode }) {
 
   app.use('/auth', authRoutes({ config, store, sendCode }));
   app.use('/profile', profileRoutes({ config, store }));
-  app.use('/invites', inviteRoutes({ config, store }));
-  app.use('/admin', adminRoutes({ config, store, sendCode }));
+  app.use('/admin', adminRoutes({ config, store }));
 
   app.use('/mod', modRoutes({ config, store }));
   app.use(socialRoutes({ config, store }));

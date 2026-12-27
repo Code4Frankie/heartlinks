@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Join | HeartLink</title>
-<meta name="description" content="Create your HeartLink account with an invite code.">
+<meta name="description" content="Create your HeartLink account for free.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#21063a">
 <link rel="icon" type="image/png" href="/assets/icon.png">
@@ -35,11 +35,10 @@
  <div class="panel">
 <form id="join" novalidate>
   <h1>Create your account</h1>
-  <p>Already a member? <a href="/sign-in/">Sign in</a>. No code yet? <a href="/request-invite/">Request an invite</a>.</p>
+  <p>Already a member? <a href="/sign-in/">Sign in</a></p>
   <label for="em">Email address</label><input id="em" type="email" autocomplete="email" required>
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="pw-hint" required><small id="pw-hint">8 characters or more</small>
-  <div class="pair"><div><label for="dob">Date of birth</label><input id="dob" type="date" autocomplete="bday" required></div>
-  <div><label for="inv">Invite code</label><input id="inv" autocomplete="off" required></div></div>
+  <label for="dob">Date of birth</label><input id="dob" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="DD/MM/YYYY" aria-describedby="dob-hint" required><small id="dob-hint">Type day, month and year, or pick from the calendar</small>
   <label class="check"><input id="ok" type="checkbox" required><span>I am 18 or older and accept the <a href="/terms/" target="_blank">Terms</a> and <a href="/privacy/" target="_blank">Privacy Notice</a></span></label>
   <button class="go">Send my code</button>
  </form>
@@ -58,7 +57,7 @@
  <div class="inner">
   <div><p class="brand">HeartLink</p><p>Meet. Connect. Discover.<br>For adults 18 and over.</p></div>
   <nav aria-label="About HeartLink"><a href="/how-it-works/">How it works</a><a href="/safety/">Safety</a><a href="/questions/">Questions</a></nav>
-  <nav aria-label="Members"><a href="/request-invite/">Request an invite</a><a href="/join/">Join</a><a href="/sign-in/">Sign in</a><a href="/verify/">Enter a code</a></nav>
+  <nav aria-label="Members"><a href="/join/">Create an account</a><a href="/sign-in/">Sign in</a><a href="/verify/">Enter a code</a></nav>
   <nav aria-label="Legal"><a href="/terms/">Terms</a><a href="/privacy/">Privacy Notice</a></nav>
  </div>
  <p class="inner credit">© 2026 HeartLink. Developed by <a href="https://www.frankiecode.org.ng" target="_blank" rel="noopener">FrankieCode Solutions LTD</a></p>

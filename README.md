@@ -16,14 +16,14 @@ On localhost the site talks to the local API, otherwise to the one set in `web/j
 ## Auth (V2)
 `POST /auth/register`, `/auth/verify`, `/auth/login`, `/auth/password`, `GET /auth/me`, `GET /admin/audit`.
 V5 adds `/auth/resend`, `/auth/forgot`, `/auth/reset`, `/auth/renew`, `/auth/sign-out-everywhere` and `/auth/delete`.
-V5.1 adds `/members/:id`, `/profile/privacy`, `/profile/export`, `/invites`, `/mod/members` and `/admin/{alerts,invites,members/:id/role}`.
+V5.1 adds `/members/:id`, `/profile/privacy`, `/profile/export`, `/mod/members` and `/admin/{alerts,members/:id/role}`.
 `tests/app.test.js` lists who may use each route; add new routes there.
-Locally, with no `MONGODB_URI`, data stays in memory, the invite code is `DEV-INVITE` and codes print in the terminal.
-Production needs `MONGODB_URI`, `JWT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` and `INVITE_CODES`.
+Locally, with no `MONGODB_URI`, data stays in memory and codes print in the terminal.
+Production needs `MONGODB_URI`, `JWT_SECRET`, `RESEND_API_KEY` and `EMAIL_FROM`. `INVITE_CODES` is no longer used.
 
 ## Opening screen
-The heart turns for 10 seconds when someone arrives, and again if they refresh the home page. Change `SECONDS` in `web/js/intro.js`.
+The heart turns for 5 seconds when someone arrives, and again if they refresh the home page. Change `SECONDS` in `web/js/intro.js`.
 
 ## Moderators
 `cd api && npm run set-role -- person@example.com moderator` (or `admin`), with `MONGODB_URI` in `api/.env`.
-After the first admin, roles can be changed on the Members page. “Send invite” emails the first code in `INVITE_CODES`.
+After the first admin, roles can be changed on the Members page.

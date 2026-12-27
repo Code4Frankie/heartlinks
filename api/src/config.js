@@ -9,7 +9,6 @@ const schema = Joi.object({
   JWT_SECRET: needed(Joi.string().min(32)).default('development-only-secret-change-me-0000'),
   RESEND_API_KEY: needed(Joi.string()),
   EMAIL_FROM: needed(Joi.string()),
-  INVITE_CODES: needed(Joi.string()).default('DEV-INVITE'),
 }).unknown();
 
 export function loadConfig(env = process.env) {
@@ -20,6 +19,5 @@ export function loadConfig(env = process.env) {
     env: value.NODE_ENV, port: value.PORT, corsOrigin: value.CORS_ORIGIN.split(',').map((o) => o.trim()),
     mongoUri: value.MONGODB_URI, jwtSecret: value.JWT_SECRET,
     resendKey: value.RESEND_API_KEY, emailFrom: value.EMAIL_FROM,
-    inviteCodes: value.INVITE_CODES.split(',').map((c) => c.trim()).filter(Boolean),
   };
 }

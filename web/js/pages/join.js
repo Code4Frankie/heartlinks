@@ -1,17 +1,19 @@
 import '../public.js';
 import { $, api, codeResender, onSubmit, session } from '../core.js';
+import { dateField } from '../date-field.js';
 
+const dob = dateField($('dob'));
 let account; // kept only while this page is open, because the code step needs the password too
 
 onSubmit('join', async () => {
   const email = $('em').value.trim();
   const password = $('pw').value;
-  const dateOfBirth = $('dob').value;
-  const inviteCode = $('inv').value.trim();
-  if (!email || !dateOfBirth || !inviteCode) return 'Fill in every field.';
+  const dateOfBirth = dob.value;
+  if (!email) return 'Enter your email address.';
   if (password.length < 8) return 'Passwords need at least 8 characters.';
+  if (!dateOfBirth) return 'Enter your date of birth as day, month and year, for example 05/09/1995.';
   if (!$('ok').checked) return 'Confirm that you are 18 or older and accept the Terms and Privacy Notice.';
-  await api('/auth/register', 'POST', { email, password, dateOfBirth, inviteCode, acceptTerms: true });
+  await api('/auth/register', 'POST', { email, password, dateOfBirth, acceptTerms: true });
   account = { email, password };
   $('sent-to').textContent = email;
   $('join').hidden = true;
