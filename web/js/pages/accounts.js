@@ -28,7 +28,7 @@ function row(m) {
   }
   const actions = el('td');
   actions.append(act);
-  tr.append(el('td', name), el('td', String(m.age)), el('td', m.status), role, el('td', m.id, 'quiet'), actions);
+  tr.append(el('td', name), el('td', String(m.age)), el('td', m.emailConfirmed || m.status === 'not verified' ? m.status : `${m.status}, email not confirmed`), role, el('td', m.id, 'quiet'), actions);
   return tr;
 }
 function draw() {

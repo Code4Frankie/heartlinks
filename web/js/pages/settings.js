@@ -15,6 +15,14 @@ $('everywhere').addEventListener('click', () => run($('everywhere'), async () =>
   clearOutbox();
   location.replace('/sign-in/');
 }));
+$('send-code').addEventListener('click', () => run($('send-code'), async () => (await api('/auth/confirm/send', 'POST')).message));
+onSubmit('confirm', async () => {
+  const code = $('otp').value.trim();
+  if (!/^\d{6}$/.test(code)) return 'Enter the 6-digit code.';
+  await api('/auth/confirm', 'POST', { code });
+  $('confirm-email').hidden = true;
+  return 'Your email address is confirmed.';
+});
 onSubmit('delete', async () => {
   if (!$('del').value) return 'Enter your password to delete your account.';
   await api('/auth/delete', 'POST', { password: $('del').value });
@@ -50,6 +58,7 @@ run($('sign-out'), async () => {
     }));
   }
   $('email').textContent = me.email;
+  $('confirm-email').hidden = me.emailConfirmed || !me.emailOn;
   await showUnread();
   return '';
 });

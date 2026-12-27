@@ -100,6 +100,12 @@ export function afterSignIn() {
   location.replace(wanted.origin === location.origin ? wanted.pathname + wanted.search : '/home/');
 }
 
+// Shows [data-email="off"] parts while the site can't send emails, and [data-email="on"] parts otherwise.
+export async function showEmailParts() {
+  const { emailOn } = await api('/auth/options').catch(() => ({ emailOn: true }));
+  document.querySelectorAll('[data-email]').forEach((part) => { part.hidden = (part.dataset.email === 'on') !== emailOn; });
+}
+
 export function codeResender(path, email) {
   $('resend').addEventListener('click', () => run($('resend'), async () => {
     if (!email()) return 'Enter your email address first.';

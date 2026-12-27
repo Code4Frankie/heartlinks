@@ -17,6 +17,11 @@ run($('sign-out'), async () => {
   const { me, profile, ready } = await start();
   if (profile?.firstName) $('hello').textContent = `Welcome back, ${profile.firstName}`;
   const body = $('body');
+  if (me.emailOn && !me.emailConfirmed) {
+    const note = el('p', 'Please confirm your email address, so that you can reset your password if you forget it. ', 'note');
+    note.append(link('Confirm my email', '/settings/#confirm-email'));
+    body.before(note);
+  }
   if (!ready) {
     const steps = [profile?.gender, profile?.hasPhoto, profile?.hasDna];
     const percent = Math.round((steps.filter(Boolean).length / steps.length) * 100);

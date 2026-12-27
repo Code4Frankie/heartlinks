@@ -19,7 +19,11 @@ V5 adds `/auth/resend`, `/auth/forgot`, `/auth/reset`, `/auth/renew`, `/auth/sig
 V5.1 adds `/members/:id`, `/profile/privacy`, `/profile/export`, `/mod/members` and `/admin/{alerts,members/:id/role}`.
 `tests/app.test.js` lists who may use each route; add new routes there.
 Locally, with no `MONGODB_URI`, data stays in memory and codes print in the terminal.
-Production needs `MONGODB_URI`, `JWT_SECRET`, `RESEND_API_KEY` and `EMAIL_FROM`. `INVITE_CODES` is no longer used.
+Production needs `MONGODB_URI` and `JWT_SECRET`. `INVITE_CODES` and `RESEND_API_KEY` are no longer used.
+
+## Email (Brevo)
+Until `BREVO_API_KEY` is set on Render, email is off: new members go straight in, their address is marked as not confirmed, and forgotten passwords can't be reset.
+To switch it on, set `BREVO_API_KEY` and `EMAIL_FROM` (a sender verified in Brevo, such as `HeartLink <hello@example.com>`). New members then need a code, and earlier ones are asked to confirm their address on their Home page.
 
 ## Opening screen
 The heart turns for 5 seconds when someone arrives, and again if they refresh the home page. Change `SECONDS` in `web/js/intro.js`.

@@ -38,7 +38,7 @@ async function draw() {
     reject.append(el('summary', 'Reject with a reason'), box);
     const row = el('div', '', 'row');
     row.append(button('Approve', decide(true)));
-    return card(p.id, p.firstName, el('h2', `${p.firstName}, ${p.age}`), el('p', p.city, 'quiet'), el('p', p.bio),
+    return card(p.id, p.firstName, el('h2', `${p.firstName}, ${p.age}`), el('p', p.emailConfirmed ? p.city : `${p.city} · Email not confirmed`, 'quiet'), el('p', p.bio),
       el('p', `Looking for: ${p.intentions.join(', ').toLowerCase()}`, 'quiet'), row, reject);
   }) : [el('p', 'Nothing is waiting for review.')]));
 }

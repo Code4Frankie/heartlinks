@@ -6,16 +6,17 @@ import { createApp } from '../src/app.js';
 import { isAdult } from '../src/auth.js';
 import { loadConfig } from '../src/config.js';
 import { cleanJpeg } from '../src/jpeg.js';
+import { createMailer, readSender } from '../src/mailer.js';
 import { memoryStore } from '../src/stores/memory.js';
 
 const person = { email: 'ada@example.com', password: 'long-password-1' };
 const signup = { ...person, dateOfBirth: '1995-05-05', acceptTerms: true };
 
-function setup() {
+function setup(env = {}) {
   const store = memoryStore();
   const codes = [];
-  const app = createApp({ config: loadConfig({ NODE_ENV: 'test' }), store, sendCode: async (_to, code) => { codes.push(code); } });
-  return { store, codes, api: request(app) };
+  const app = createApp({ config: loadConfig({ NODE_ENV: 'test', ...env }), store, sendCode: async (_to, code) => { codes.push(code); } });
+  return { store, codes, api: request(app), restart: (changes) => request(createApp({ config: loadConfig({ NODE_ENV: 'test', ...changes }), store, sendCode: async (_to, code) => { codes.push(code); } })) };
 }
 async function member() {
   const ctx = setup();
@@ -320,10 +321,60 @@ test('data we never collect is refused', async () => {
   }
 });
 
+const LIVE = { MONGODB_URI: 'mongodb://not-used' }; // a live site with no Brevo key
+test('while email is off, people join and sign in without a code', async () => {
+  const { api, codes, store } = setup(LIVE);
+  expect((await api.get('/auth/options')).body).toEqual({ emailOn: false });
+  const res = await api.post('/auth/register').send(signup);
+  expect([res.status, codes.length]).toEqual([201, 0]);
+  expect((await api.get('/auth/me').set(bearer(res.body.token))).body).toMatchObject({ emailConfirmed: false, emailOn: false });
+  expect((await api.post('/auth/login').send(person)).status).toBe(200);
+  // An address that is taken is never handed over, whatever password is sent.
+  const again = await api.post('/auth/register').send({ ...signup, password: 'someone-else-1' });
+  expect([again.status, again.body.token]).toEqual([409, undefined]);
+  expect((await api.post('/auth/register').send({ ...signup, email: 'kid@example.com', dateOfBirth: '2015-01-01' })).body.errorCode).toBe('UNDERAGE');
+  expect((await api.post('/auth/forgot').send({ email: person.email })).body.errorCode).toBe('EMAIL_OFF');
+  expect((await store.findByEmail(person.email)).emailUnconfirmed).toBe(true);
+});
+
+test('people already waiting for a code can sign in while email is off', async () => {
+  const { api, restart } = setup();
+  await api.post('/auth/register').send(signup);
+  expect((await api.post('/auth/login').send(person)).status).toBe(401);
+  const live = restart(LIVE);
+  expect((await live.post('/auth/login').send({ ...person, password: 'wrong' })).status).toBe(401);
+  expect((await live.post('/auth/login').send(person)).status).toBe(200);
+});
+
+test('once email is on, codes are needed again and earlier members can confirm', async () => {
+  const { api, codes, restart } = setup(LIVE);
+  const { token } = (await api.post('/auth/register').send(signup)).body;
+  const live = restart({ ...LIVE, BREVO_API_KEY: 'key', EMAIL_FROM: 'hello@example.com' });
+  expect((await live.post('/auth/register').send({ ...signup, email: 'new@example.com' })).body.token).toBeUndefined();
+  expect((await live.post('/auth/login').send({ ...person, email: 'new@example.com' })).status).toBe(401);
+  expect((await live.get('/auth/me').set(bearer(token))).body).toMatchObject({ emailConfirmed: false, emailOn: true });
+  await live.post('/auth/confirm/send').set(bearer(token));
+  const wrong = codes.at(-1) === '000000' ? '111111' : '000000';
+  expect((await live.post('/auth/confirm').set(bearer(token)).send({ code: wrong })).status).toBe(400);
+  expect((await live.post('/auth/confirm').set(bearer(token)).send({ code: codes.at(-1) })).status).toBe(200);
+  expect((await live.get('/auth/me').set(bearer(token))).body.emailConfirmed).toBe(true);
+});
+
+test('email settings', async () => {
+  const live = { NODE_ENV: 'production', MONGODB_URI: 'mongodb://x', JWT_SECRET: 'x'.repeat(32) };
+  expect(loadConfig(live).emailOn).toBe(false);
+  expect(loadConfig({ ...live, BREVO_API_KEY: '', EMAIL_FROM: '', RESEND_API_KEY: 'old' }).emailOn).toBe(false);
+  expect(() => loadConfig({ ...live, BREVO_API_KEY: 'key' })).toThrow('EMAIL_FROM');
+  expect(loadConfig({ ...live, BREVO_API_KEY: 'key', EMAIL_FROM: 'a@b.co' }).emailOn).toBe(true);
+  expect(readSender('HeartLink <hello@example.com>')).toEqual({ name: 'HeartLink', email: 'hello@example.com' });
+  expect(readSender('hello@example.com')).toEqual({ name: 'HeartLink', email: 'hello@example.com' });
+  await expect(createMailer(loadConfig(live))('a@b.co', '123456')).rejects.toThrow('Email is off');
+});
+
 // Who may use each route. A new route fails this test until it is added here.
 const ACCESS = {
-  'auth.js /auth': { public: ['POST /register', 'POST /verify', 'POST /login', 'POST /resend', 'POST /forgot', 'POST /reset'],
-    member: ['GET /me', 'POST /password', 'POST /renew', 'POST /sign-out-everywhere', 'POST /delete'] },
+  'auth.js /auth': { public: ['POST /register', 'POST /verify', 'POST /login', 'POST /resend', 'POST /forgot', 'POST /reset', 'GET /options'],
+    member: ['GET /me', 'POST /password', 'POST /renew', 'POST /confirm', 'POST /confirm/send', 'POST /sign-out-everywhere', 'POST /delete'] },
   'profile.js /profile': { member: ['GET /', 'PUT /', 'PUT /dna', 'PUT /photo', 'PUT /privacy', 'GET /export'] },
   'social.js ': { member: ['GET /discover', 'GET /members/:id', 'POST /interest/:id', 'GET /connections', 'GET /messages/:id', 'POST /messages/:id',
     'POST /block/:id', 'GET /blocks', 'DELETE /block/:id', 'POST /report/:id', 'GET /photo/:id'] },

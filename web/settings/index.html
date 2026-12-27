@@ -42,6 +42,9 @@
 <noscript><p class="note">HeartLink needs JavaScript for the members area.</p></noscript>
 <h1>Settings</h1>
 <div class="settings">
+ <section id="confirm-email" hidden><h2>Confirm your email</h2><p>We will send a 6-digit code to your email address.</p><button id="send-code" class="alt" type="button">Send me a code</button><form id="confirm" novalidate>
+  <label for="otp">Code</label><input id="otp" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+  <button>Confirm</button></form></section>
  <section><h2>Change password</h2><form id="password" novalidate>
   <label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required>
   <label for="new">New password</label><input id="new" type="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="new-hint" required><small id="new-hint">8 characters or more. This signs out your other devices.</small>

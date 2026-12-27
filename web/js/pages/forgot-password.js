@@ -1,5 +1,5 @@
 import '../public.js';
-import { $, api, codeResender, onSubmit, session } from '../core.js';
+import { $, api, codeResender, onSubmit, session, showEmailParts } from '../core.js';
 
 const email = () => $('em').value.trim();
 onSubmit('forgot', async () => {
@@ -18,4 +18,5 @@ onSubmit('reset', async () => {
   location.replace('/home/');
   return '';
 });
+showEmailParts();
 codeResender('/auth/forgot', email);

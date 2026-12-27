@@ -1,5 +1,5 @@
 import '../public.js';
-import { $, api, codeResender, onSubmit, session } from '../core.js';
+import { $, api, codeResender, onSubmit, session, showEmailParts } from '../core.js';
 import { dateField } from '../date-field.js';
 
 const dob = dateField($('dob'));
@@ -13,7 +13,12 @@ onSubmit('join', async () => {
   if (password.length < 8) return 'Passwords need at least 8 characters.';
   if (!dateOfBirth) return 'Enter your date of birth as day, month and year, for example 05/09/1995.';
   if (!$('ok').checked) return 'Confirm that you are 18 or older and accept the Terms and Privacy Notice.';
-  await api('/auth/register', 'POST', { email, password, dateOfBirth, acceptTerms: true });
+  const { token } = await api('/auth/register', 'POST', { email, password, dateOfBirth, acceptTerms: true });
+  if (token) { // no code is needed while the site can't send emails
+    session.token = token;
+    location.replace('/welcome/');
+    return '';
+  }
   account = { email, password };
   $('sent-to').textContent = email;
   $('join').hidden = true;
@@ -29,3 +34,4 @@ onSubmit('code', async () => {
   return '';
 });
 codeResender('/auth/resend', () => account.email);
+showEmailParts();

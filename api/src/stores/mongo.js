@@ -6,6 +6,7 @@ const Account = mongoose.model('Account', new mongoose.Schema({
   birthDate: Date,
   role: { type: String, enum: ['member', 'moderator', 'admin'], default: 'member' },
   verified: { type: Boolean, default: false },
+  emailUnconfirmed: Boolean,
   tokenVersion: { type: Number, default: 0 },
   failures: { type: Number, default: 0 },
   lockedUntil: Date,

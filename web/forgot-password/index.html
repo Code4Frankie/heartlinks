@@ -33,7 +33,9 @@
 <div class="auth">
  <img src="/assets/sunset.jpg" alt="">
  <div class="panel">
-<form id="forgot" novalidate>
+<div data-email="off" hidden><h1>Password reset isn’t available yet</h1><p>HeartLink can’t send emails yet, so we can’t reset your password. If you are still signed in on another device, you can keep using it there.</p><p><a class="button" href="/sign-in/">Back to sign in</a></p></div>
+ <div data-email="on">
+ <form id="forgot" novalidate>
   <h1>Reset your password</h1>
   <p>We will email you an 8-digit code.</p>
   <label for="em">Email address</label><input id="em" type="email" autocomplete="username" required>
@@ -47,6 +49,7 @@
   <button class="go">Save and sign in</button>
   <p><button class="link" type="button" id="resend">Send a new code</button></p>
  </form>
+ </div>
  <p id="msg" class="msg-line" role="alert"></p>
  </div>
 </div>

@@ -33,7 +33,9 @@
 <div class="auth">
  <img src="/assets/sunset.jpg" alt="">
  <div class="panel">
-<form id="code" novalidate>
+<div data-email="off" hidden><h1>You don’t need a code</h1><p>If you already signed up, just sign in with your email address and password.</p><p><a class="button" href="/sign-in/">Sign in</a></p></div>
+ <div data-email="on">
+ <form id="code" novalidate>
   <h1>Enter your code</h1>
   <p>Finish creating your account with the 6-digit code from your email.</p>
   <label for="em">Email address</label><input id="em" type="email" autocomplete="username" required>
@@ -42,6 +44,7 @@
   <button class="go">Confirm</button>
   <p><button class="link" type="button" id="resend">Send a new code</button></p>
  </form>
+ </div>
  <p id="msg" class="msg-line" role="alert"></p>
  </div>
 </div>

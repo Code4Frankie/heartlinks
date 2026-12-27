@@ -182,7 +182,7 @@ export function modRoutes({ store, config }) {
     for (const p of await store.listProfiles('pending')) {
       const account = p.hasPhoto && p.dnaAnswers?.length === 8 && (await store.findById(p.userId));
       if (account && !account.suspended) {
-        profiles.push({ id: p.userId, firstName: p.firstName, age: age(account.birthDate), city: p.city, bio: p.bio, intentions: p.intentions });
+        profiles.push({ id: p.userId, firstName: p.firstName, age: age(account.birthDate), city: p.city, bio: p.bio, intentions: p.intentions, emailConfirmed: !account.emailUnconfirmed });
       }
     }
     const rank = (r) => (r.reason === 'Possible minor' ? 0 : 1);
@@ -220,7 +220,7 @@ export function modRoutes({ store, config }) {
     const members = await Promise.all((await store.listAccounts()).map(async (a) => {
       const profile = await store.getProfile(a.id);
       return {
-        id: a.id, firstName: profile?.firstName ?? null, age: age(a.birthDate), role: a.role,
+        id: a.id, firstName: profile?.firstName ?? null, age: age(a.birthDate), role: a.role, emailConfirmed: a.verified && !a.emailUnconfirmed,
         status: a.suspended ? 'suspended' : a.verified ? profile?.status ?? 'no profile' : 'not verified',
         canManage: mayManage(req.account, a),
       };
