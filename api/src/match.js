@@ -8,11 +8,14 @@ const same = (a, b, from) => [from, from + 1].filter((i) => a.dnaAnswers[i] === 
 const wants = (a, b) => a.meet === 'Everyone' || a.meet === (b.gender === 'Woman' ? 'Women' : 'Men');
 export const compatible = (a, b) => wants(a, b) && wants(b, a);
 
+// A hidden city must not be guessable from the score.
+const shownCity = (p) => (p.hideCity ? '' : p.city.trim().toLowerCase());
+
 export function score(a, b) {
   const parts = {
     intention: overlap(a.intentions, b.intentions), values: same(a, b, 0), personality: same(a, b, 2),
     lifestyle: same(a, b, 4), interests: overlap(a.interests, b.interests), communication: same(a, b, 6),
-    location: a.city.toLowerCase() === b.city.toLowerCase() ? 100 : 0,
+    location: shownCity(a) && shownCity(a) === shownCity(b) ? 100 : 0,
   };
   const total = Math.round(Object.entries(WEIGHTS).reduce((sum, [k, w]) => sum + parts[k] * w, 0) / 100);
   return { total, parts };

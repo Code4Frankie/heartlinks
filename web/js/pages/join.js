@@ -1,0 +1,29 @@
+import '../public.js';
+import { $, api, codeResender, onSubmit, session } from '../core.js';
+
+let account; // kept only while this page is open, because the code step needs the password too
+
+onSubmit('join', async () => {
+  const email = $('em').value.trim();
+  const password = $('pw').value;
+  const dateOfBirth = $('dob').value;
+  const inviteCode = $('inv').value.trim();
+  if (!email || !dateOfBirth || !inviteCode) return 'Fill in every field.';
+  if (password.length < 8) return 'Passwords need at least 8 characters.';
+  if (!$('ok').checked) return 'Confirm that you are 18 or older and accept the Terms and Privacy Notice.';
+  await api('/auth/register', 'POST', { email, password, dateOfBirth, inviteCode, acceptTerms: true });
+  account = { email, password };
+  $('sent-to').textContent = email;
+  $('join').hidden = true;
+  $('code').hidden = false;
+  $('otp').focus();
+  return '';
+});
+onSubmit('code', async () => {
+  const code = $('otp').value.trim();
+  if (!/^\d{6}$/.test(code)) return 'Enter the 6-digit code.';
+  session.token = (await api('/auth/verify', 'POST', { ...account, code })).token;
+  location.replace('/welcome/');
+  return '';
+});
+codeResender('/auth/resend', () => account.email);

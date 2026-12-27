@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reset your password | HeartLink</title>
+<meta name="description" content="Reset your HeartLink password by email.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#21063a">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="preload" as="image" href="/assets/logo.png">
+<link rel="stylesheet" href="/styles.css">
+<script src="/js/intro.js"></script>
+<script type="module" src="/js/pages/forgot-password.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+ <div class="inner">
+  <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="720" height="478">HeartLink</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+   <a href="/how-it-works/">How it works</a>
+   <a href="/safety/">Safety</a>
+   <a href="/questions/">Questions</a>
+   <a class="signed-out" href="/sign-in/">Sign in</a>
+   <a class="button signed-out" href="/join/">Join</a>
+   <a class="button signed-in" href="/home/">Open HeartLink</a>
+  </nav>
+ </div>
+</header>
+<main id="content">
+<div class="auth">
+ <img src="/assets/sunset.jpg" alt="">
+ <div class="panel">
+<form id="forgot" novalidate>
+  <h1>Reset your password</h1>
+  <p>We will email you an 8-digit code.</p>
+  <label for="em">Email address</label><input id="em" type="email" autocomplete="username" required>
+  <button class="go">Send the code</button>
+ </form>
+ <form id="reset" novalidate hidden>
+  <h1>Choose a new password</h1>
+  <p>We sent an 8-digit code if the address has an account. It lasts 10 minutes.</p>
+  <label for="otp">Code</label><input id="otp" class="code" inputmode="numeric" maxlength="8" autocomplete="one-time-code" required>
+  <label for="pw">New password</label><input id="pw" type="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="pw-hint" required><small id="pw-hint">8 characters or more</small>
+  <button class="go">Save and sign in</button>
+  <p><button class="link" type="button" id="resend">Send a new code</button></p>
+ </form>
+ <p id="msg" class="msg-line" role="alert"></p>
+ </div>
+</div>
+</main>
+<footer class="site">
+ <div class="inner">
+  <div><p class="brand">HeartLink</p><p>Meet. Connect. Discover.<br>For adults 18 and over.</p></div>
+  <nav aria-label="About HeartLink"><a href="/how-it-works/">How it works</a><a href="/safety/">Safety</a><a href="/questions/">Questions</a></nav>
+  <nav aria-label="Members"><a href="/request-invite/">Request an invite</a><a href="/join/">Join</a><a href="/sign-in/">Sign in</a><a href="/verify/">Enter a code</a></nav>
+  <nav aria-label="Legal"><a href="/terms/">Terms</a><a href="/privacy/">Privacy Notice</a></nav>
+ </div>
+ <p class="inner credit">© 2026 HeartLink. Developed by <a href="https://www.frankiecode.org.ng" target="_blank" rel="noopener">FrankieCode Solutions LTD</a></p>
+</footer>
+</body>
+</html>

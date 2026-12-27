@@ -22,7 +22,8 @@ const Audit = mongoose.model('Audit', new mongoose.Schema({
 const Profile = mongoose.model('Profile', new mongoose.Schema({
   userId: { type: String, required: true, unique: true },
   firstName: String, gender: String, interests: [String], city: String, bio: String, meet: String, intentions: [String],
-  dnaAnswers: [Number], hasPhoto: Boolean, status: String,
+  dnaAnswers: [Number], hasPhoto: Boolean, status: String, reviewNote: String,
+  hidden: Boolean, hideCity: Boolean,
 }, { timestamps: true }));
 
 const Photo = mongoose.model('Photo', new mongoose.Schema({
@@ -36,6 +37,7 @@ const table = (name, fields, index) => {
 };
 const tables = {
   interests: table('Interest', { from: String, to: String, liked: Boolean }, { from: 1, to: 1 }),
+  invites: table('Invite', { email: String, at: Date, sent: Boolean }, { email: 1 }),
   blocks: table('Block', { from: String, to: String }, { from: 1, to: 1 }),
   reports: table('Report', { from: String, to: String, reason: String, open: Boolean }, { open: 1 }),
   messages: table('Message', { pair: String, from: String, to: String, text: String, read: Boolean, at: Date }, { pair: 1, at: 1 }),
@@ -52,6 +54,19 @@ export async function mongoStore(uri) {
     find: async (name, query) => tables[name].find(query).sort({ _id: 1 }).lean(),
     put: async (name, key, changes) => { await tables[name].updateOne(key, { $set: { ...key, ...changes } }, { upsert: true }); },
     setMany: async (name, query, changes) => { await tables[name].updateMany(query, { $set: changes }); },
+    remove: async (name, query) => { await tables[name].deleteMany(query); },
+    // Reports about the member stay on file, closed, as a safety record.
+    deleteAccount: async (id) => {
+      const email = (await Account.findById(id).lean())?.email;
+      const either = { $or: [{ from: id }, { to: id }] };
+      await Promise.all([
+        Profile.deleteOne({ userId: id }), Photo.deleteOne({ userId: id }),
+        ...['interests', 'blocks', 'messages'].map((name) => tables[name].deleteMany(either)),
+        tables.invites.deleteMany({ email }),
+        tables.reports.updateMany({ to: id }, { $set: { open: false } }),
+      ]);
+      await Account.findByIdAndDelete(id); // last, so a failed attempt can be repeated
+    },
     listProfiles: async (status) => Profile.find({ status }).lean(),
     getPhoto: async (userId) => {
       const photo = await Photo.findOne({ userId });
@@ -65,6 +80,8 @@ export async function mongoStore(uri) {
     create: async (data) => plain((await Account.create(data)).toObject()),
     update: async (id, changes) => plain(await Account.findByIdAndUpdate(id, changes, { returnDocument: 'after' }).lean()),
     increment: async (id, field) => (await Account.findByIdAndUpdate(id, { $inc: { [field]: 1 } }, { returnDocument: 'after' }).lean())[field],
+    listAccounts: async () => (await Account.find().sort({ _id: -1 }).limit(500).lean()).map(plain),
+    auditsSince: async (date) => Audit.find({ at: { $gte: date } }).sort({ at: 1 }).lean(),
     audit: async (entry) => { await Audit.create(entry); },
     listAudits: async () => Audit.find({}, { _id: 0, __v: 0 }).sort({ at: -1 }).limit(100).lean(),
     close: () => mongoose.disconnect(),

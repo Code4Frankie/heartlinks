@@ -1,130 +1,86 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HeartLink</title>
+<title>HeartLink: meet, connect, discover</title>
+<meta name="description" content="HeartLink is an invite-only dating and friendship site for adults who say what they are looking for from the start.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="assets/logo.png">
-<meta name="claude:search" content="HeartLink dating app demo with a landing page and a clickable sign-up flow: account, email code, intention, profile, Compatibility DNA and home. Plum and pink design.">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css"></head><body>
-
-<section id="home">
-<div class="hero">
- <div class="brand"><img src="assets/logo.png" alt="">HeartLink</div>
- <nav class="nav" aria-label="Page sections"><a href="#how">How it works</a><a href="#safety">Safety</a><a href="#faq">Questions</a></nav>
- <div class="split">
-  <div><h1>Meet. Connect. Discover.</h1>
-   <p>Where meaningful connections begin. For adults 18 and over.</p>
-   <div class="row"><button data-go="join">Join with your invite</button><button class="alt" data-go="signin">Sign in</button></div></div>
-  <div><img class="big" src="assets/hero.jpg" alt="A couple smiling close together in front of a glowing globe"></div>
+<meta name="theme-color" content="#21063a">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="preload" as="image" href="/assets/logo.png">
+<link rel="stylesheet" href="/styles.css">
+<script src="/js/intro.js"></script>
+<script type="module" src="/js/public.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+ <div class="inner">
+  <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="720" height="478">HeartLink</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+   <a href="/how-it-works/">How it works</a>
+   <a href="/safety/">Safety</a>
+   <a href="/questions/">Questions</a>
+   <a class="signed-out" href="/sign-in/">Sign in</a>
+   <a class="button signed-out" href="/join/">Join</a>
+   <a class="button signed-in" href="/home/">Open HeartLink</a>
+  </nav>
  </div>
-</div>
-<div class="cats"><h2>What are you looking for?</h2><figure><img src="assets/cat-friendship.jpg" alt=""><figcaption>Friendship</figcaption></figure><figure><img src="assets/cat-casual.jpg" alt=""><figcaption>Casual dating</figcaption></figure><figure><img src="assets/cat-serious.jpg" alt=""><figcaption>Serious relationship</figcaption></figure><figure><img src="assets/cat-marriage.jpg" alt=""><figcaption>Marriage and life partners</figcaption></figure><figure><img src="assets/cat-companionship.jpg" alt=""><figcaption>Companionship</figcaption></figure></div>
-<div class="wrap feature">
- <img src="assets/feature.jpg" alt="A woman in a blue headwrap and patterned dress, smiling" loading="lazy">
- <div><h2>Come as you are</h2><p>Share what matters to you and say what you are looking for, from friendship to marriage.</p><button data-go="join">Join with your invite</button></div>
-</div>
-<div class="why">
- <div><b>Intention first</b><span>Say whether you want friendship, dating, marriage or company.</span></div>
- <div><b>Reviewed profiles</b><span>A moderator checks each profile before anyone else sees it.</span></div>
- <div><b>Safety tools</b><span>Report or block someone from their profile or your chat.</span></div>
-</div>
-<div class="band" id="how"><div class="wrap">
- <img class="banner" src="assets/join.jpg" alt="" loading="lazy">
- <h2>How it works</h2>
- <ol class="grid">
-  <li><b>Join with your invite</b><span>Sign up with your email and confirm you are 18 or older.</span></li>
-  <li><b>Tell us about you</b><span>Choose your intention, add a photo and answer the Compatibility DNA questions.</span></li>
-  <li><b>Get reviewed</b><span>Your profile stays private until a moderator approves it.</span></li>
-  <li><b>Connect</b><span>See your matches, and chat once you both say yes.</span></li>
- </ol>
-</div></div>
-<div class="wrap" id="safety">
- <img class="banner" src="assets/safety.jpg" alt="" loading="lazy">
- <h2>Your safety comes first</h2>
- <ul class="grid">
-  <li><b>Never send money</b><span>Don’t send money or gifts to someone you have not met.</span></li>
-  <li><b>Protect your details</b><span>Keep passwords, codes and bank details to yourself.</span></li>
-  <li><b>Meet with care</b><span>Choose a public place and tell someone you trust where you will be.</span></li>
-  <li><b>In danger?</b><span>Call your local emergency services straight away.</span></li>
- </ul>
-</div>
-<div class="band"><div class="wrap">
- <h2>Coming later</h2>
- <img class="banner" src="assets/virtual.jpg" alt="" loading="lazy">
- <p>Virtual dates, including coffee chats, quizzes and games, so you can get to know each other before meeting in person.</p>
-</div></div>
-<div class="wrap" id="faq">
- <img class="banner" src="assets/evening.jpg" alt="" loading="lazy">
- <h2>Common questions</h2>
- <details><summary>Who can join?</summary><p>Adults aged 18 and over who have an invite code.</p></details>
- <details><summary>What does it cost?</summary><p>The pilot is free.</p></details>
- <details><summary>Who can see my answers?</summary><p>Your Compatibility DNA answers are never shown to other members.</p></details>
- <details><summary>Is there a mobile app?</summary><p>Not yet. HeartLink works in your phone’s web browser.</p></details>
-</div>
-<div class="cta"><h2>Ready to meet someone meaningful?</h2><button data-go="join">Join with your invite</button></div>
-<footer>
- <p><b>HeartLink</b> · Meet. Connect. Discover.</p>
- <p>© 2026 HeartLink. Developed by <a href="https://www.frankiecode.org.ng" target="_blank" rel="noopener">FrankieCode Solutions LTD</a></p>
-</footer>
+</header>
+<main id="content">
+<section class="hero">
+ <div class="inner split">
+  <div><h1>Meet. Connect. Discover.</h1>
+   <p class="lead">Where meaningful connections begin. For adults 18 and over.</p>
+   <p class="row"><a class="button" href="/request-invite/">Request an invite</a><a class="button alt" href="/sign-in/">Sign in</a></p>
+   <p>Have an invite code? <a href="/join/">Create your account</a></p></div>
+  <img src="/assets/hero.jpg" width="1062" height="632" alt="A couple smiling close together in front of a glowing globe">
+ </div>
 </section>
-
-<main id="flow" hidden>
-<div class="row bar"><div class="brand"><img src="assets/logo.png" alt="">HeartLink</div><button class="alt" data-go="home">Exit</button></div>
-
-<form id="join" novalidate>
- <img class="cover" src="assets/join.jpg" alt="A couple laughing together"><h2>Create your account</h2>
- <label for="em">Email address</label><input id="em" type="email" autocomplete="off">
- <label for="pw">Password (8 characters or more)</label><input id="pw" type="password" autocomplete="new-password">
- <label for="dob">Date of birth</label><input id="dob" type="date">
- <label for="inv">Invite code</label><input id="inv" autocomplete="off">
- <label><input id="ok" type="checkbox"> I accept the Terms and Privacy Notice</label>
- <button class="go">Send my code</button>
-</form>
-
-<form id="signin" novalidate>
- <h2>Sign in</h2>
- <label for="lem">Email address</label><input id="lem" type="email" autocomplete="username">
- <label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password">
- <button class="go">Sign in</button>
-</form>
-
-<form id="code" novalidate>
- <h2>Check your email</h2>
- <p>We sent a 6-digit code if the address can be used.</p>
- <label for="otp">Code</label><input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
- <button class="go">Confirm</button>
-</form>
-
-<form id="basics" novalidate>
- <h2>What are you here for?</h2>
- <div class="row" id="intents"></div>
- <label for="fn">First name</label><input id="fn">
- <label for="city">City (approximate only)</label><input id="city">
- <label for="gender">I am a</label><select id="gender"><option value="">Choose one</option><option>Woman</option><option>Man</option></select>
- <p><b>Interests (up to 5)</b></p><div class="row" id="interests"></div>
- <label for="meet">Who would you like to meet?</label><select id="meet"><option value="">Choose one</option><option>Women</option><option>Men</option><option>Everyone</option></select>
- <label for="bio">Short introduction</label><textarea id="bio" rows="3" maxlength="300"></textarea>
- <label for="ph">One photo (JPG or PNG, up to 5 MB)</label><input id="ph" type="file" accept="image/jpeg,image/png">
- <button class="go">Continue</button>
-</form>
-
-<form id="dna" novalidate>
- <p id="count" class="flush"></p><progress id="bar" max="8" aria-label="Questionnaire progress"></progress>
- <h2 id="q"></h2><div id="opts"></div>
- <p class="note">Your answers are private. Other members only see the match score.</p>
- <button class="go">Next</button>
-</form>
-
-<div id="done" hidden>
- <h2 id="hi"></h2>
- <p class="note">Your profile is waiting for review. Others can’t see it until a moderator approves it.</p>
- <p id="sum"></p>
- <button class="go" data-go="home">Back to the start</button>
-</div>
-<p id="err" role="alert"></p>
+<section class="inner block">
+ <h2 class="center">What are you looking for?</h2>
+ <div class="cats">
+  <figure><img src="/assets/cat-friendship.jpg" alt="" width="400" height="400"><figcaption>Friendship</figcaption></figure>
+  <figure><img src="/assets/cat-casual.jpg" alt="" width="400" height="400"><figcaption>Casual dating</figcaption></figure>
+  <figure><img src="/assets/cat-serious.jpg" alt="" width="400" height="400"><figcaption>Serious relationship</figcaption></figure>
+  <figure><img src="/assets/cat-marriage.jpg" alt="" width="400" height="400"><figcaption>Marriage and life partners</figcaption></figure>
+  <figure><img src="/assets/cat-companionship.jpg" alt="" width="400" height="400"><figcaption>Companionship</figcaption></figure>
+ </div>
+</section>
+<section class="band"><div class="inner block split feature">
+ <img src="/assets/feature.jpg" width="1100" height="1083" alt="A woman in a blue headwrap and patterned dress, smiling" loading="lazy">
+ <div><h2>Come as you are</h2>
+  <p class="lead">Share what matters to you and say what you are looking for, from friendship to marriage.</p>
+  <dl class="why">
+   <div><dt>Intention first</dt><dd>Say whether you want friendship, dating, marriage or company.</dd></div>
+   <div><dt>Reviewed profiles</dt><dd>A moderator checks each profile before anyone else sees it.</dd></div>
+   <div><dt>Safety tools</dt><dd>Report or block someone from their profile or your chat.</dd></div>
+  </dl>
+  <a href="/how-it-works/">See how HeartLink works</a></div>
+</div></section>
+<section class="inner block split">
+ <div><h2>Your safety comes first</h2>
+  <p>Never send money to someone you have not met, keep your codes and bank details to yourself, and choose a public place for a first meeting.</p>
+  <a href="/safety/">Read the safety advice</a></div>
+ <img src="/assets/safety.jpg" width="1200" height="800" alt="" loading="lazy">
+</section>
+<section class="band"><div class="inner block split">
+ <img src="/assets/virtual.jpg" width="1200" height="800" alt="" loading="lazy">
+ <div><h2>Coming later: virtual dates</h2>
+  <p>Coffee chats, quizzes and games, so you can get to know each other before meeting in person.</p></div>
+</div></section>
+<section class="cta"><h2>Ready to meet someone meaningful?</h2><a class="button" href="/request-invite/">Request an invite</a></section>
 </main>
-
-<script src="app.js"></script>
-<script src="social.js"></script>
-</body></html>
+<footer class="site">
+ <div class="inner">
+  <div><p class="brand">HeartLink</p><p>Meet. Connect. Discover.<br>For adults 18 and over.</p></div>
+  <nav aria-label="About HeartLink"><a href="/how-it-works/">How it works</a><a href="/safety/">Safety</a><a href="/questions/">Questions</a></nav>
+  <nav aria-label="Members"><a href="/request-invite/">Request an invite</a><a href="/join/">Join</a><a href="/sign-in/">Sign in</a><a href="/verify/">Enter a code</a></nav>
+  <nav aria-label="Legal"><a href="/terms/">Terms</a><a href="/privacy/">Privacy Notice</a></nav>
+ </div>
+ <p class="inner credit">© 2026 HeartLink. Developed by <a href="https://www.frankiecode.org.ng" target="_blank" rel="noopener">FrankieCode Solutions LTD</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enter your code | HeartLink</title>
+<meta name="description" content="Confirm your HeartLink account with the code we emailed.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#21063a">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="preload" as="image" href="/assets/logo.png">
+<link rel="stylesheet" href="/styles.css">
+<script src="/js/intro.js"></script>
+<script type="module" src="/js/pages/verify.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+ <div class="inner">
+  <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="720" height="478">HeartLink</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+   <a href="/how-it-works/">How it works</a>
+   <a href="/safety/">Safety</a>
+   <a href="/questions/">Questions</a>
+   <a class="signed-out" href="/sign-in/">Sign in</a>
+   <a class="button signed-out" href="/join/">Join</a>
+   <a class="button signed-in" href="/home/">Open HeartLink</a>
+  </nav>
+ </div>
+</header>
+<main id="content">
+<div class="auth">
+ <img src="/assets/sunset.jpg" alt="">
+ <div class="panel">
+<form id="code" novalidate>
+  <h1>Enter your code</h1>
+  <p>Finish creating your account with the 6-digit code from your email.</p>
+  <label for="em">Email address</label><input id="em" type="email" autocomplete="username" required>
+  <label for="pw">The password you chose</label><input id="pw" type="password" autocomplete="current-password" required>
+  <label for="otp">Code</label><input id="otp" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+  <button class="go">Confirm</button>
+  <p><button class="link" type="button" id="resend">Send a new code</button></p>
+ </form>
+ <p id="msg" class="msg-line" role="alert"></p>
+ </div>
+</div>
+</main>
+<footer class="site">
+ <div class="inner">
+  <div><p class="brand">HeartLink</p><p>Meet. Connect. Discover.<br>For adults 18 and over.</p></div>
+  <nav aria-label="About HeartLink"><a href="/how-it-works/">How it works</a><a href="/safety/">Safety</a><a href="/questions/">Questions</a></nav>
+  <nav aria-label="Members"><a href="/request-invite/">Request an invite</a><a href="/join/">Join</a><a href="/sign-in/">Sign in</a><a href="/verify/">Enter a code</a></nav>
+  <nav aria-label="Legal"><a href="/terms/">Terms</a><a href="/privacy/">Privacy Notice</a></nav>
+ </div>
+ <p class="inner credit">© 2026 HeartLink. Developed by <a href="https://www.frankiecode.org.ng" target="_blank" rel="noopener">FrankieCode Solutions LTD</a></p>
+</footer>
+</body>
+</html>

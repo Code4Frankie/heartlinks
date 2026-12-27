@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discover | HeartLink</title>
+<meta name="description" content="HeartLink members area.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#21063a">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="preload" as="image" href="/assets/logo.png">
+<link rel="stylesheet" href="/styles.css">
+<script src="/js/intro.js"></script>
+<script type="module" src="/js/pages/discover.js"></script>
+</head>
+<body class="member">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+ <div class="wide">
+  <a class="brand" href="/home/"><img src="/assets/logo.png" alt="" width="720" height="478">HeartLink</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <p class="top"><a href="/questions/">Help</a><a id="who" href="/profile/">My profile</a></p>
+ </div>
+</header>
+<div class="shell">
+<nav id="nav" class="side" aria-label="Main">
+ <a href="/home/">Home</a>
+ <a href="/discover/">Discover</a>
+ <a href="/connections/">Connections</a>
+ <a href="/chats/">Messages <span id="unread" class="count" hidden></span></a>
+ <a href="/profile/">My profile</a>
+ <a href="/safety-centre/">Safety</a>
+ <a href="/settings/">Settings</a>
+ <p data-staff hidden>Moderation</p>
+ <a href="/moderate/" data-staff hidden>Queue and reports</a>
+ <a href="/accounts/" data-staff hidden>Members</a>
+ <a href="/invites/" data-admin hidden>Invite requests</a>
+ <a href="/alerts/" data-admin hidden>Alerts</a>
+ <a href="/audit/" data-admin hidden>Audit log</a>
+ <button id="sign-out" class="link" type="button">Sign out</button>
+</nav>
+<main id="content" class="app">
+<noscript><p class="note">HeartLink needs JavaScript for the members area.</p></noscript>
+<h1>Discover</h1>
+<div class="with-filters">
+<form id="filters" novalidate><h2>Filters</h2>
+ <label for="intention">Intention</label><select id="intention"><option value="">Any</option><option>Serious relationship</option><option>Friendship</option><option>Casual dating</option><option>Marriage / life partner</option><option>Companionship</option></select>
+ <fieldset><legend>Age range</legend><div class="pair"><input id="minAge" type="number" min="18" max="120" inputmode="numeric" placeholder="18" aria-label="Youngest age"><input id="maxAge" type="number" min="18" max="120" inputmode="numeric" placeholder="60" aria-label="Oldest age"></div></fieldset>
+ <label for="city">City</label><input id="city" maxlength="60" autocomplete="off">
+ <div class="row"><button>Apply</button><button class="alt" type="button" id="clear">Clear</button></div>
+</form>
+<div id="list" class="cards"><p class="loading">Finding your matches…</p></div>
+</div>
+<p id="msg" class="msg-line" role="status"></p>
+</main>
+</div>
+<nav class="tabs" aria-label="Shortcuts"><a href="/home/">Home</a><a href="/discover/">Discover</a><a href="/connections/">Links</a><a href="/chats/">Chat</a><a href="/profile/">Me</a></nav>
+</body>
+</html>

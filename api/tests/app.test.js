@@ -1,7 +1,11 @@
+import jwt from 'jsonwebtoken';
+import { readFileSync } from 'node:fs';
 import request from 'supertest';
+import { findAlerts } from '../src/admin.js';
 import { createApp } from '../src/app.js';
 import { isAdult } from '../src/auth.js';
 import { loadConfig } from '../src/config.js';
+import { cleanJpeg } from '../src/jpeg.js';
 import { memoryStore } from '../src/stores/memory.js';
 
 const person = { email: 'ada@example.com', password: 'long-password-1' };
@@ -19,6 +23,7 @@ async function member() {
   const res = await ctx.api.post('/auth/verify').send({ ...person, code: ctx.codes[0] });
   return { ...ctx, token: res.body.token };
 }
+const jpeg = Buffer.from('ffd8ffda0002aaffd9', 'hex'); // the smallest file with a JPG's layout
 const bearer = (t) => ({ Authorization: `Bearer ${t}` });
 
 test('health, unknown route and broken JSON', async () => {
@@ -93,7 +98,7 @@ test('profile, DNA and photo are saved; answers stay private', async () => {
   expect(dnaRes.body.profile.dnaAnswers).toBeUndefined();
   const photo = (data) => api.put('/profile/photo').set(bearer(token)).set('Content-Type', 'image/jpeg').send(data);
   expect((await photo(Buffer.from('not a photo'))).status).toBe(400);
-  expect((await photo(Buffer.from([0xff, 0xd8, 0xff, 0xe0]))).body.profile.hasPhoto).toBe(true);
+  expect((await photo(jpeg)).body.profile.hasPhoto).toBe(true);
 });
 
 test('several web addresses can be allowed', async () => {
@@ -127,4 +132,230 @@ test('approval, mutual interest, chat, block and moderator access', async () => 
   expect((await api.get('/connections').set(b.auth)).body.members[0].unread).toBe(1);
   await api.post(`/block/${a.id}`).set(b.auth);
   expect((await api.get(`/messages/${b.id}`).set(a.auth)).status).toBe(404);
+});
+
+test('a new code replaces the old one, but not within a minute', async () => {
+  const { api, codes, store } = setup();
+  await api.post('/auth/register').send(signup);
+  expect((await api.post('/auth/resend').send({ email: person.email })).status).toBe(202);
+  expect(codes).toHaveLength(1);
+  await store.update('1', { codeExpires: new Date(Date.now() + 5 * 60_000) });
+  await api.post('/auth/resend').send({ email: person.email });
+  expect(codes).toHaveLength(2);
+  expect((await api.post('/auth/verify').send({ ...person, code: codes[1] })).status).toBe(200);
+});
+
+test('password reset works once, signs out old sessions and hides unknown addresses', async () => {
+  const { api, codes, token } = await member();
+  const known = await api.post('/auth/forgot').send({ email: person.email });
+  const unknown = await api.post('/auth/forgot').send({ email: 'nobody@example.com' });
+  expect(known.body).toEqual(unknown.body);
+  expect(codes).toHaveLength(2);
+  const reset = { email: person.email, code: codes[1], newPassword: 'fresh-password-3' };
+  expect(codes[1]).toMatch(/^\d{8}$/);
+  expect((await api.post('/auth/reset').send(reset)).status).toBe(200);
+  expect((await api.post('/auth/reset').send(reset)).status).toBe(400);
+  expect((await api.get('/auth/me').set(bearer(token))).status).toBe(401);
+  expect((await api.post('/auth/login').send({ ...person, password: 'fresh-password-3' })).status).toBe(200);
+});
+
+test('a reset code stops working after five wrong tries', async () => {
+  const { api, codes } = await member();
+  await api.post('/auth/forgot').send({ email: person.email });
+  const send = (code) => api.post('/auth/reset').send({ email: person.email, code, newPassword: 'fresh-password-3' });
+  const wrong = codes[1] === '00000000' ? '11111111' : '00000000';
+  for (let i = 0; i < 5; i += 1) await send(wrong);
+  expect((await send(codes[1])).status).toBe(400);
+});
+
+test('sessions renew for up to 12 hours, and can all be ended', async () => {
+  const { api, token } = await member();
+  const config = loadConfig({ NODE_ENV: 'test' });
+  const old = jwt.sign({ sub: '1', v: 0, since: Date.now() - 13 * 3_600_000 }, config.jwtSecret);
+  expect((await api.post('/auth/renew').set(bearer(old))).status).toBe(401);
+  const renewed = (await api.post('/auth/renew').set(bearer(token))).body.token;
+  await api.post('/auth/sign-out-everywhere').set(bearer(renewed));
+  expect((await api.get('/auth/me').set(bearer(renewed))).status).toBe(401);
+});
+
+test('deleting an account needs the password and removes the data', async () => {
+  const { api, token, store } = await member();
+  await store.saveProfile('1', { firstName: 'Ada' });
+  await store.add('messages', { pair: '1:2', from: '2', to: '1', text: 'hi' });
+  await store.put('reports', { from: '2', to: '1' }, { reason: 'Other', open: true });
+  expect((await api.post('/auth/delete').set(bearer(token)).send({ password: 'wrong' })).status).toBe(400);
+  expect((await api.post('/auth/delete').set(bearer(token)).send({ password: person.password })).status).toBe(200);
+  expect(await store.findByEmail(person.email)).toBeNull();
+  expect(await store.getProfile('1')).toBeNull();
+  expect(await store.find('messages', { pair: '1:2' })).toHaveLength(0);
+  expect((await store.find('reports', { to: '1' }))[0].open).toBe(false);
+});
+
+test('a rejected profile shows why, and blocks can be undone', async () => {
+  const { api, token, store } = await member();
+  await store.saveProfile('1', { firstName: 'Ada', status: 'pending' });
+  await store.update('1', { role: 'moderator' });
+  await api.post('/mod/profiles/1').set(bearer(token)).send({ approve: false, note: 'Photo is unclear' });
+  const { profile } = (await api.get('/profile').set(bearer(token))).body;
+  expect([profile.status, profile.reviewNote]).toEqual(['rejected', 'Photo is unclear']);
+  await store.put('blocks', { from: '1', to: '2' }, {});
+  expect((await api.get('/blocks').set(bearer(token))).body.members).toEqual([{ id: '2', firstName: 'Former member' }]);
+  await api.delete('/block/2').set(bearer(token));
+  expect((await api.get('/blocks').set(bearer(token))).body.members).toHaveLength(0);
+});
+
+async function couple() {
+  const ctx = setup();
+  const join = async (email, changes) => {
+    const account = await ctx.store.create({ email, passwordHash: 'x', birthDate: new Date('1995-05-05'), verified: true });
+    await ctx.store.saveProfile(account.id, {
+      firstName: email[0].toUpperCase(), city: 'Lagos', bio: 'Hi', interests: ['Music'], intentions: ['Friendship'],
+      dnaAnswers: [0, 0, 0, 0, 0, 0, 0, 0], hasPhoto: true, status: 'approved', ...changes,
+    });
+    const secret = loadConfig({ NODE_ENV: 'test' }).jwtSecret;
+    return { id: account.id, auth: bearer(jwt.sign({ sub: account.id, v: 0, since: Date.now() }, secret)) };
+  };
+  const a = await join('a@example.com', { gender: 'Woman', meet: 'Men' });
+  const b = await join('b@example.com', { gender: 'Man', meet: 'Women' });
+  return { ...ctx, a, b };
+}
+
+test('discover filters by intention, age and city', async () => {
+  const { api, a } = await couple();
+  const count = async (query) => (await api.get(`/discover?${query}`).set(a.auth)).body.members?.length;
+  expect(await count('')).toBe(1);
+  expect(await count('intention=Friendship&city=lag&minAge=18&maxAge=99')).toBe(1);
+  expect(await count('intention=Companionship')).toBe(0);
+  expect(await count('city=Abuja')).toBe(0);
+  expect(await count('minAge=60')).toBe(0);
+  expect((await api.get('/discover?minAge=12').set(a.auth)).status).toBe(400);
+});
+
+test('interest shows as sent and received, then connected', async () => {
+  const { api, a, b } = await couple();
+  const lists = async (who) => {
+    const { members, sent, received } = (await api.get('/connections').set(who.auth)).body;
+    return [members.length, sent.length, received.length];
+  };
+  await api.post(`/interest/${b.id}`).set(a.auth).send({ liked: true });
+  expect([await lists(a), await lists(b)]).toEqual([[0, 1, 0], [0, 0, 1]]);
+  expect((await api.get(`/members/${b.id}`).set(a.auth)).body.member.relation).toBe('sent');
+  await api.post(`/interest/${a.id}`).set(b.auth).send({ liked: true });
+  expect([await lists(a), await lists(b)]).toEqual([[1, 0, 0], [1, 0, 0]]);
+});
+
+test('a hidden profile is not suggested, and a hidden city stays private', async () => {
+  const { api, a, b } = await couple();
+  const privacy = (hidden, hideCity) => api.put('/profile/privacy').set(b.auth).send({ hidden, hideCity });
+  expect((await privacy(false, true)).body.profile.status).toBe('approved');
+  const [seen] = (await api.get('/discover').set(a.auth)).body.members;
+  expect([seen.city, seen.match.parts.location]).toEqual([null, 0]);
+  expect((await api.get('/discover?city=Lagos').set(a.auth)).body.members).toHaveLength(0);
+  await privacy(true, false);
+  expect((await api.get('/discover').set(a.auth)).body.members).toHaveLength(0);
+  expect((await api.get(`/members/${b.id}`).set(a.auth)).status).toBe(404);
+});
+
+test('reporting blocks at once and puts possible minors first', async () => {
+  const { api, a, b, store } = await couple();
+  await store.put('reports', { from: 'x', to: a.id }, { reason: 'Other', open: true });
+  await api.post(`/interest/${b.id}`).set(a.auth).send({ liked: true });
+  await api.post(`/interest/${a.id}`).set(b.auth).send({ liked: true });
+  await api.post(`/report/${b.id}`).set(a.auth).send({ reason: 'Possible minor' });
+  expect((await api.post(`/messages/${a.id}`).set(b.auth).send({ text: 'hi' })).status).toBe(404);
+  await store.update(a.id, { role: 'moderator' });
+  expect((await api.get('/mod/queue').set(a.auth)).body.reports[0].reason).toBe('Possible minor');
+});
+
+test('a download holds your data and nobody else\'s profile', async () => {
+  const { api, a, b, store } = await couple();
+  await store.add('messages', { pair: 'x', from: b.id, to: a.id, text: 'hello', at: new Date() });
+  const { body } = await api.get('/profile/export').set(a.auth);
+  expect([body.account.email, body.compatibilityDna.length, body.messages[0].text]).toEqual(['a@example.com', 8, 'hello']);
+  expect(JSON.stringify(body)).not.toMatch(/b@example|passwordHash|codeHash/);
+});
+
+test('moderators manage members, only admins manage staff and roles', async () => {
+  const { api, a, b, store } = await couple();
+  await store.update(a.id, { role: 'moderator' });
+  expect((await api.post(`/mod/members/${b.id}`).set(a.auth).send({ suspend: true })).body.suspended).toBe(true);
+  expect((await api.get('/profile').set(b.auth)).status).toBe(401);
+  await api.post(`/mod/members/${b.id}`).set(a.auth).send({ suspend: false });
+  await store.update(b.id, { role: 'admin' });
+  await store.put('reports', { from: 'x', to: b.id }, { reason: 'Other', open: true });
+  expect((await api.post(`/mod/members/${b.id}`).set(a.auth).send({ suspend: true })).status).toBe(404);
+  expect((await api.post(`/mod/reports/x/${b.id}`).set(a.auth).send({ suspend: true })).status).toBe(404);
+  expect((await api.post(`/admin/members/${b.id}/role`).set(b.auth).send({ role: 'member' })).status).toBe(404);
+  expect((await api.post(`/admin/members/${a.id}/role`).set(b.auth).send({ role: 'member' })).body.role).toBe('member');
+  expect((await api.get('/admin/alerts').set(b.auth)).body.alerts[0].kind).toBe('Role changed');
+  expect(JSON.stringify((await api.get('/mod/members').set(b.auth)).body)).not.toContain('@');
+});
+
+test('alerts need a pattern, not one mistake', () => {
+  const failed = (n) => Array.from({ length: n }, () => ({ action: 'sign_in_failed', who: 'unknown', ip: '1.1.1.1', at: new Date() }));
+  expect(findAlerts(failed(9))).toHaveLength(0);
+  expect(findAlerts(failed(10))[0]).toMatchObject({ kind: 'Failed sign-ins', count: 10 });
+});
+
+test('invite requests wait for an admin', async () => {
+  const { api, a, store, codes } = await couple();
+  expect((await api.post('/invites').send({ email: 'nope' })).status).toBe(400);
+  for (let i = 0; i < 2; i += 1) expect((await api.post('/invites').send({ email: 'New@example.com' })).status).toBe(202);
+  await store.update(a.id, { role: 'admin' });
+  expect((await api.get('/admin/invites').set(a.auth)).body.invites).toHaveLength(1);
+  await api.post('/admin/invites').set(a.auth).send({ email: 'new@example.com', send: true });
+  expect(codes).toEqual(['DEV-INVITE']);
+  expect((await api.get('/admin/invites').set(a.auth)).body.invites).toHaveLength(0);
+});
+
+test('photos lose their location data', () => {
+  const exif = Buffer.from('ffe1000647505331', 'hex');
+  expect(cleanJpeg(Buffer.concat([jpeg.subarray(0, 2), exif, jpeg.subarray(2)]))).toEqual(jpeg);
+  expect(cleanJpeg(Buffer.from('ffd8ffe1ffff', 'hex'))).toBeNull();
+});
+
+test('data we never collect is refused', async () => {
+  const { api, a } = await couple();
+  const body = { gender: 'Woman', interests: ['Music'], firstName: 'A', city: 'Lagos', bio: 'Hi', meet: 'Men', intentions: ['Friendship'] };
+  expect((await api.put('/profile').set(a.auth).send(body)).status).toBe(200);
+  for (const field of ['nationalId', 'bankAccount', 'cardNumber', 'latitude', 'longitude', 'contacts', 'phone']) {
+    expect((await api.put('/profile').set(a.auth).send({ ...body, [field]: '1' })).status).toBe(400);
+  }
+});
+
+// Who may use each route. A new route fails this test until it is added here.
+const ACCESS = {
+  'auth.js /auth': { public: ['POST /register', 'POST /verify', 'POST /login', 'POST /resend', 'POST /forgot', 'POST /reset'],
+    member: ['GET /me', 'POST /password', 'POST /renew', 'POST /sign-out-everywhere', 'POST /delete'] },
+  'profile.js /profile': { member: ['GET /', 'PUT /', 'PUT /dna', 'PUT /photo', 'PUT /privacy', 'GET /export'] },
+  'social.js ': { member: ['GET /discover', 'GET /members/:id', 'POST /interest/:id', 'GET /connections', 'GET /messages/:id', 'POST /messages/:id',
+    'POST /block/:id', 'GET /blocks', 'DELETE /block/:id', 'POST /report/:id', 'GET /photo/:id'] },
+  'social.js /mod': { moderator: ['GET /queue', 'POST /profiles/:id', 'POST /reports/:from/:to', 'GET /members', 'POST /members/:id'] },
+  'admin.js /invites': { public: ['POST /'] },
+  'admin.js /admin': { admin: ['GET /audit', 'GET /alerts', 'POST /members/:id/role', 'GET /invites', 'POST /invites'] },
+};
+test('every route checks the role', async () => {
+  const { api, a, store } = await couple();
+  const listed = Object.entries(ACCESS).flatMap(([key, levels]) => Object.values(levels).flat().map((r) => `${key.split(' ')[0]} ${r}`));
+  const written = ['auth.js', 'profile.js', 'social.js', 'admin.js'].flatMap((file) =>
+    [...readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8').matchAll(/router\.(get|post|put|delete)\('([^']+)'/g)]
+      .map(([, verb, path]) => `${file} ${verb.toUpperCase()} ${path}`));
+  expect(listed.sort()).toEqual(written.sort());
+
+  const rank = ['member', 'moderator', 'admin'];
+  for (const [key, levels] of Object.entries(ACCESS)) {
+    for (const [level, routes] of Object.entries(levels)) {
+      if (level === 'public') continue;
+      for (const route of routes) {
+        const [verb, path] = route.split(' ');
+        const url = key.split(' ')[1] + path.replace(/:\w+/g, 'none');
+        const call = (auth = {}) => api[verb.toLowerCase()](url).set(auth);
+        expect([url, (await call()).status]).toEqual([url, 401]);
+        for (const role of rank.slice(0, rank.indexOf(level))) {
+          await store.update(a.id, { role });
+          expect([url, role, (await call(a.auth)).status]).toEqual([url, role, 404]);
+        }
+      }
+    }
+  }
 });

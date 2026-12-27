@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Set up your profile | HeartLink</title>
+<meta name="description" content="HeartLink members area.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#21063a">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="preload" as="image" href="/assets/logo.png">
+<link rel="stylesheet" href="/styles.css">
+<script src="/js/intro.js"></script>
+<script type="module" src="/js/pages/welcome.js"></script>
+</head>
+<body class="member">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+ <div class="wide">
+  <a class="brand" href="/home/"><img src="/assets/logo.png" alt="" width="720" height="478">HeartLink</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <p class="top"><a href="/questions/">Help</a><a id="who" href="/profile/">My profile</a></p>
+ </div>
+</header>
+<div class="shell">
+<nav id="nav" class="side" aria-label="Main">
+ <a href="/home/">Home</a>
+ <a href="/discover/">Discover</a>
+ <a href="/connections/">Connections</a>
+ <a href="/chats/">Messages <span id="unread" class="count" hidden></span></a>
+ <a href="/profile/">My profile</a>
+ <a href="/safety-centre/">Safety</a>
+ <a href="/settings/">Settings</a>
+ <p data-staff hidden>Moderation</p>
+ <a href="/moderate/" data-staff hidden>Queue and reports</a>
+ <a href="/accounts/" data-staff hidden>Members</a>
+ <a href="/invites/" data-admin hidden>Invite requests</a>
+ <a href="/alerts/" data-admin hidden>Alerts</a>
+ <a href="/audit/" data-admin hidden>Audit log</a>
+ <button id="sign-out" class="link" type="button">Sign out</button>
+</nav>
+<main id="content" class="app">
+<noscript><p class="note">HeartLink needs JavaScript for the members area.</p></noscript>
+<form id="basics" class="narrow" novalidate hidden>
+ <p class="step">Step 1 of 2</p><h1>Tell us about you</h1>
+ <div id="fields"></div>
+ <button class="go">Continue</button>
+</form>
+<form id="dna" class="narrow" novalidate hidden>
+ <p id="count" class="step"></p><progress id="bar" max="8" aria-label="Questionnaire progress"></progress>
+ <h1 id="q" tabindex="-1"></h1><div id="opts" role="group" aria-labelledby="q"></div>
+ <p class="note">Your answers are private. Other members only see the match score.</p>
+ <div class="row"><button class="alt" type="button" id="back">Back</button><button id="next">Next</button></div>
+</form>
+<p id="msg" class="msg-line" role="status"></p>
+</main>
+</div>
+<nav class="tabs" aria-label="Shortcuts"><a href="/home/">Home</a><a href="/discover/">Discover</a><a href="/connections/">Links</a><a href="/chats/">Chat</a><a href="/profile/">Me</a></nav>
+</body>
+</html>
