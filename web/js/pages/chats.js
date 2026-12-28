@@ -1,4 +1,5 @@
-import { $, api, el, link, onSubmit, photo, run, say } from '../core.js';
+import { $, api, button, el, link, onSubmit, photo, run, say } from '../core.js';
+import { ACTIVITIES, callLink, isOpen, when } from '../dates.js';
 import { showUnread, start } from '../member.js';
 import { keep, sendWaiting, waitingFor } from '../outbox.js';
 import { safety } from '../safety.js';
@@ -33,8 +34,12 @@ async function openChat(m, me) {
     $('talk').replaceChildren(el('p', 'Choose a conversation to open it.', 'empty'));
     drawPeople((await showUnread()).members);
   });
-  const meet = link('Plan a safe meeting', `/safe-meeting/?with=${m.id}`, 'meet');
-  head.append(back, title, meet, report);
+  const meet = link('Plan a safe meeting', `/safe-meeting/?with=${m.id}`);
+  const video = link('Video call', `/dates/?with=${m.id}&activity=video`, 'meet');
+  video.hidden = true;
+  head.append(back, title, video, link('Invite on a date', `/dates/?with=${m.id}`, 'meet'), meet, report);
+  const banner = el('div', '', 'date-bar');
+  banner.hidden = true;
   const warning = el('p', 'Never send money to someone you have not met. ', 'warn');
   const tap = el('button', 'Report', 'tap');
   tap.type = 'button';
@@ -52,7 +57,7 @@ async function openChat(m, me) {
   input.placeholder = 'Write a message';
   input.setAttribute('aria-label', 'Message');
   form.append(input, el('button', 'Send'));
-  $('talk').replaceChildren(head, log, warning, form);
+  $('talk').replaceChildren(head, banner, log, warning, form);
   $('chat').classList.add('open');
 
   let shown = '';
@@ -93,9 +98,43 @@ async function openChat(m, me) {
     log.scrollTop = log.scrollHeight;
     input.focus();
   });
+  // The next virtual date with this person. While it is on, it offers things to talk about.
+  let banded = '';
+  let live = false;
+  const drawDate = async () => {
+    const { dates, videoOn } = await api('/dates');
+    video.hidden = !videoOn;
+    const d = dates.find((x) => x.person.id === m.id && isOpen(x));
+    live = Boolean(d?.call);
+    const latest = d ? `${d.id} ${d.version} ${d.state} ${JSON.stringify(d.call)}` : '';
+    if (latest === banded) return;
+    banded = latest;
+    banner.hidden = !d;
+    if (!d) return;
+    const { name, ideas } = ACTIVITIES[d.activity];
+    const text = {
+      invited: d.byMe ? `You suggested ${name.toLowerCase()}, ${when(d)}. Waiting for ${m.firstName}. ` : `${m.firstName} suggests ${name.toLowerCase()}, ${when(d)}. `,
+      accepted: `${name}, ${when(d)}. `, live: `${name} is on now. `,
+    }[d.state];
+    const line = el('p', d.call?.waiting ? `${m.firstName} is in the video call now. ` : text);
+    if (d.call) line.append(link('Join video call', callLink(d)), ' · ');
+    line.append(link(d.state === 'invited' && !d.byMe ? 'Answer' : 'See the date', '/dates/'));
+    banner.replaceChildren(line);
+    if (d.state !== 'live') return;
+    let i = 0;
+    const idea = el('p', ideas[0], 'idea');
+    idea.setAttribute('aria-live', 'polite');
+    const row = el('div', '', 'row');
+    row.append(button('Use this', () => { input.value = idea.textContent; input.focus(); }), button('Next idea', () => { i = (i + 1) % ideas.length; idea.textContent = ideas[i]; }, 'alt'));
+    banner.append(idea, row);
+  };
   await load();
+  await drawDate().catch(() => {}); // the chat works without it
+  let turns = 0;
   timer = setInterval(() => {
     if (document.hidden) return;
+    turns += 1;
+    if (turns % (live ? 2 : 6) === 0) drawDate().catch(() => {});
     load().catch((err) => {
       if (!log.isConnected) return;
       if (err.code !== 'NOT_FOUND') return say(err.message); // tries again on the next turn

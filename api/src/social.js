@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import Joi from 'joi';
 import { requireRole } from './auth.js';
+import { locate } from './cities.js';
 import { INTENTIONS } from './profile.js';
 import { compatible, score } from './match.js';
 
@@ -54,8 +55,10 @@ export function socialRoutes({ store, config }) {
   router.get('/discover', async (req, res) => {
     const { value: want, error } = filters.validate(req.query);
     if (error) return res.status(400).json({ errorCode: 'INVALID_INPUT', message: 'Check your filters. Ages start at 18.' });
+    const wantedCity = want.city && locate(want.city);
+    const inCity = (city) => city && (city.toLowerCase().includes(want.city.toLowerCase()) || (wantedCity && locate(city) === wantedCity));
     const fits = (m) => (!want.intention || m.intentions.includes(want.intention))
-      && (!want.city || m.city?.toLowerCase().includes(want.city.toLowerCase()))
+      && (!want.city || inCity(m.city))
       && m.age >= (want.minAge || 18) && m.age <= (want.maxAge || 120);
     const me = req.account.id;
     const seen = new Set((await store.find('interests', { from: me })).map((i) => i.to));
@@ -92,11 +95,14 @@ export function socialRoutes({ store, config }) {
     const members = [];
     const sent = [];
     const received = [];
+    const invitations = await store.find('dates', { to: me, status: 'invited' });
+    invitations.push(...await store.find('dates', { from: me, status: 'invited' }));
+    const waiting = (id) => invitations.filter((d) => d.lastBy === id && d.startAt > new Date()).length;
     // `sent` never says whether the other person passed.
     for (const { to } of await store.find('interests', { from: me, liked: true })) {
       const both = await visible(me, to);
       if (!both) continue;
-      if (await liked(to, me)) members.push({ ...(await card(both.theirs)), unread: (await store.find('messages', { from: to, to: me, read: false })).length });
+      if (await liked(to, me)) members.push({ ...(await card(both.theirs)), unread: (await store.find('messages', { from: to, to: me, read: false })).length, invitations: waiting(to) });
       else if (!both.theirs.hidden) sent.push(await card(both.theirs));
     }
     const answered = new Set((await store.find('interests', { from: me })).map((i) => i.to));

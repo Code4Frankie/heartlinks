@@ -16,13 +16,13 @@ export function memoryStore() {
       if (row) Object.assign(row, changes);
       else rows(name).push({ ...key, ...changes });
     },
-    setMany: async (name, query, changes) => rows(name).filter(match(query)).forEach((r) => Object.assign(r, changes)),
+    setMany: async (name, query, changes) => rows(name).filter(match(query)).map((r) => Object.assign(r, changes)).length, // how many changed
     remove: async (name, query) => { tables[name] = rows(name).filter((row) => !match(query)(row)); },
     // Reports about the member stay on file, closed, as a safety record.
     deleteAccount: async (id) => {
       profiles.delete(id);
       photos.delete(id);
-      for (const name of ['interests', 'blocks', 'messages']) tables[name] = rows(name).filter((r) => r.from !== id && r.to !== id);
+      for (const name of ['interests', 'blocks', 'messages', 'dates', 'calls']) tables[name] = rows(name).filter((r) => r.from !== id && r.to !== id);
       tables.plans = rows('plans').filter((r) => r.owner !== id);
       rows('reports').filter((r) => r.to === id).forEach((r) => { r.open = false; });
       accounts.delete(id);

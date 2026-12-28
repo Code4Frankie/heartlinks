@@ -16,7 +16,7 @@ async function draw() {
     el('h2', `${m.match.total}% match`), breakdown(m.match), el('br'));
   if (m.relation === 'connected') {
     const row = el('div', '', 'row');
-    row.append(link('Open your chat', `/chats/?with=${m.id}`, 'button'), link('Plan a safe meeting', `/safe-meeting/?with=${m.id}`, 'button alt'));
+    row.append(link('Open your chat', `/chats/?with=${m.id}`, 'button'), link('Invite on a virtual date', `/dates/?with=${m.id}`, 'button alt'), link('Plan a safe meeting', `/safe-meeting/?with=${m.id}`, 'button alt'));
     main.append(row);
   }
   else if (m.relation === 'sent') main.append(el('p', `You said yes to ${m.firstName}. Waiting for a reply.`, 'note'));

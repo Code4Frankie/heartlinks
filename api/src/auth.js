@@ -71,7 +71,7 @@ export function authRoutes({ store, config, sendCode }) {
     message: { errorCode: 'TOO_MANY_REQUESTS', message: 'Too many attempts. Try again later.' } }));
 
   const emailOff = (res) => fail(res, 503, 'EMAIL_OFF', 'HeartLink can’t send emails yet. Please try again another day.');
-  router.get('/options', (req, res) => res.json({ emailOn: config.emailOn }));
+  router.get('/options', (req, res) => res.json({ emailOn: config.emailOn, videoOn: config.videoOn }));
 
   router.post('/register', check('register'), async (req, res) => {
     await audit(req, 'unknown', 'code_request');

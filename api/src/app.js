@@ -3,11 +3,14 @@ import express from 'express';
 import helmet from 'helmet';
 import { adminRoutes } from './admin.js';
 import { authRoutes } from './auth.js';
+import { callRoutes } from './calls.js';
+import { dateRoutes } from './dates.js';
 import { planRoutes } from './plans.js';
 import { profileRoutes } from './profile.js';
+import { createRelay } from './relay.js';
 import { modRoutes, socialRoutes } from './social.js';
 
-export function createApp({ config, store, sendCode }) {
+export function createApp({ config, store, sendCode, relay = createRelay(config) }) {
   const app = express();
   app.set('trust proxy', 1); // Render sits in front of the API
   app.use(helmet());
@@ -19,6 +22,8 @@ export function createApp({ config, store, sendCode }) {
   app.use('/auth', authRoutes({ config, store, sendCode }));
   app.use('/profile', profileRoutes({ config, store }));
   app.use('/admin', adminRoutes({ config, store }));
+  app.use('/dates', dateRoutes({ config, store }));
+  app.use('/calls', callRoutes({ config, store, relay }));
   app.use('/plans', planRoutes({ config, store }));
 
   app.use('/mod', modRoutes({ config, store }));

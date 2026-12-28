@@ -34,5 +34,8 @@ export async function showUnread() {
   const total = members.reduce((sum, m) => sum + m.unread, 0);
   $('unread').textContent = `${total} new`;
   $('unread').hidden = !total;
+  const invitations = members.reduce((sum, m) => sum + m.invitations, 0);
+  $('invited').textContent = `${invitations} new`;
+  $('invited').hidden = !invitations;
   return { members, sent, received };
 }

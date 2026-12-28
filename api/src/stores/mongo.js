@@ -41,6 +41,11 @@ const tables = {
   blocks: table('Block', { from: String, to: String }, { from: 1, to: 1 }),
   reports: table('Report', { from: String, to: String, reason: String, open: Boolean }, { open: 1 }),
   messages: table('Message', { pair: String, from: String, to: String, text: String, read: Boolean, at: Date }, { pair: 1, at: 1 }),
+  dates: table('Date', { dateId: String, from: String, to: String, activity: String, startAt: Date, status: String, lastBy: String, version: Number, expires: Date },
+    { from: 1 }, { to: 1 }, { dateId: 1 }, [{ expires: 1 }, { expireAfterSeconds: 0 }]),
+  // Who is in a video call now. Gone when they leave, or when the date ends.
+  calls: table('Call', { dateId: String, from: String, to: String, session: String, signal: Object, seenAt: Date, expires: Date },
+    [{ dateId: 1, from: 1 }, { unique: true }], [{ expires: 1 }, { expireAfterSeconds: 0 }]),
   // MongoDB deletes a plan by itself once `expires` has passed.
   plans: table('Plan', { planId: String, owner: String, with: String, withName: String, token: String, place: String, contact: String, showName: Boolean,
     meetAt: Date, homeBy: Date, zone: String, arrivedAt: Date, homeAt: Date, expires: Date },
@@ -57,14 +62,14 @@ export async function mongoStore(uri) {
     add: async (name, row) => { await tables[name].create(row); },
     find: async (name, query) => tables[name].find(query).sort({ _id: 1 }).lean(),
     put: async (name, key, changes) => { await tables[name].updateOne(key, { $set: { ...key, ...changes } }, { upsert: true }); },
-    setMany: async (name, query, changes) => { await tables[name].updateMany(query, { $set: changes }); },
+    setMany: async (name, query, changes) => (await tables[name].updateMany(query, { $set: changes })).matchedCount, // how many changed
     remove: async (name, query) => { await tables[name].deleteMany(query); },
     // Reports about the member stay on file, closed, as a safety record.
     deleteAccount: async (id) => {
       const either = { $or: [{ from: id }, { to: id }] };
       await Promise.all([
         Profile.deleteOne({ userId: id }), Photo.deleteOne({ userId: id }),
-        ...['interests', 'blocks', 'messages'].map((name) => tables[name].deleteMany(either)),
+        ...['interests', 'blocks', 'messages', 'dates', 'calls'].map((name) => tables[name].deleteMany(either)),
         tables.plans.deleteMany({ owner: id }),
         tables.reports.updateMany({ to: id }, { $set: { open: false } }),
       ]);

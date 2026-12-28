@@ -4,9 +4,11 @@ import request from 'supertest';
 import { findAlerts } from '../src/admin.js';
 import { createApp } from '../src/app.js';
 import { isAdult } from '../src/auth.js';
+import { closeness, locate, suggest } from '../src/cities.js';
 import { loadConfig } from '../src/config.js';
 import { cleanJpeg } from '../src/jpeg.js';
 import { createMailer, readSender } from '../src/mailer.js';
+import { createRelay } from '../src/relay.js';
 import { memoryStore } from '../src/stores/memory.js';
 
 const person = { email: 'ada@example.com', password: 'long-password-1' };
@@ -324,7 +326,7 @@ test('data we never collect is refused', async () => {
 const LIVE = { MONGODB_URI: 'mongodb://not-used' }; // a live site with no Brevo key
 test('while email is off, people join and sign in without a code', async () => {
   const { api, codes, store } = setup(LIVE);
-  expect((await api.get('/auth/options')).body).toEqual({ emailOn: false });
+  expect((await api.get('/auth/options')).body).toEqual({ emailOn: false, videoOn: false });
   const res = await api.post('/auth/register').send(signup);
   expect([res.status, codes.length]).toEqual([201, 0]);
   expect((await api.get('/auth/me').set(bearer(res.body.token))).body).toMatchObject({ emailConfirmed: false, emailOn: false });
@@ -446,21 +448,226 @@ test('a late plan says so, outlives a block or the other account, and expires', 
   expect(await store.find('plans', { owner: a.id })).toHaveLength(0);
 });
 
+test('cities are found however people write them, and distance is scored in steps', () => {
+  expect(locate('lagos nigeria')).toBe(locate('Lagos'));
+  expect(locate('Lagos, Portugal').country).toBe('PT');
+  expect(locate('Some estate, Lagos')).toBe(locate('Lagos'));
+  expect([locate('London, Ontario').country, locate('Port-Harcourt').name, locate('Nowhere at all')]).toEqual(['CA', 'Port Harcourt', null]);
+  const from = (city) => closeness('Lagos', city);
+  expect(['Lagos, Nigeria', 'Ikeja, Lagos', 'Ibadan', 'Benin City', 'Abuja', 'London'].map(from)).toEqual([100, 100, 60, 40, 0, 0]);
+  expect([closeness('My village', 'my  Village'), closeness('My village', 'Lagos')]).toEqual([100, 0]);
+  expect(suggest('lag')[0]).toBe('Lagos, Nigeria');
+  expect(suggest('l')).toEqual([]);
+});
+
+test('nearby cities raise the score, unless either city is hidden', async () => {
+  const { api, a, b, store } = await couple();
+  await store.saveProfile(b.id, { city: 'Ibadan, Nigeria' });
+  const location = async () => (await api.get('/discover').set(a.auth)).body.members[0].match.parts.location;
+  expect(await location()).toBe(60);
+  expect((await api.get('/discover?city=ibadan').set(a.auth)).body.members).toHaveLength(1);
+  await store.saveProfile(a.id, { hideCity: true });
+  expect(await location()).toBe(0);
+  await store.saveProfile(a.id, { hideCity: false });
+  await store.saveProfile(b.id, { hideCity: true });
+  expect(await location()).toBe(0);
+  expect((await api.get('/discover?city=ibadan').set(a.auth)).body.members).toHaveLength(0);
+});
+
+async function dating() {
+  const ctx = await planned();
+  const { api, a, b } = ctx;
+  const invite = (changes) => api.post('/dates').set(a.auth).send({ with: b.id, activity: 'coffee', startAt: inHours(3), ...changes });
+  const act = (who, id, path, body) => api.post(`/dates/${id}/${path}`).set(who.auth).send(body);
+  const seen = async (who) => (await api.get('/dates').set(who.auth)).body.dates;
+  return { ...ctx, invite, act, seen };
+}
+
+test('a virtual date needs a connection, a known activity and a time to come', async () => {
+  const { api, a, b, invite } = await dating();
+  expect((await invite({ activity: 'dancing' })).status).toBe(400);
+  expect((await invite({ startAt: inHours(-1) })).status).toBe(400);
+  expect((await invite({ startAt: inHours(24 * 91) })).status).toBe(400);
+  expect((await invite({ with: a.id })).status).toBe(400);
+  for (let i = 0; i < 3; i += 1) expect((await invite()).status).toBe(201);
+  expect((await invite()).status).toBe(400);
+  await api.post(`/interest/${a.id}`).set(b.auth).send({ liked: false });
+  expect((await invite()).body.message).toMatch('connected');
+});
+
+test('only the invited person answers, and a new time needs a new answer', async () => {
+  const { api, a, b, invite, act, seen } = await dating();
+  const { id } = (await invite()).body.date;
+  const badge = async (who) => (await api.get('/connections').set(who.auth)).body.members[0].invitations;
+  expect([await badge(a), await badge(b)]).toEqual([0, 1]);
+  expect((await act(a, id, 'answer', { accept: true, version: 1 })).status).toBe(400);
+  // Both at once: B accepts what they saw, after A has already moved it.
+  await api.put(`/dates/${id}`).set(a.auth).send({ activity: 'games', startAt: inHours(5), version: 1 });
+  expect((await act(b, id, 'answer', { accept: true, version: 1 })).body.errorCode).toBe('DATE_CHANGED');
+  expect((await act(b, id, 'answer', { accept: true, version: 2 })).body.date).toMatchObject({ state: 'accepted', activity: 'games', byMe: true });
+  expect(await badge(b)).toBe(0);
+  await api.put(`/dates/${id}`).set(b.auth).send({ activity: 'games', startAt: inHours(6), version: 3 });
+  expect((await seen(a))[0]).toMatchObject({ state: 'invited', byMe: false, person: { firstName: 'B' } });
+  expect(await badge(a)).toBe(1);
+  expect((await act(a, id, 'answer', { accept: false, version: 4 })).body.date.state).toBe('declined');
+  expect((await act(a, id, 'cancel', { version: 5 })).status).toBe(400);
+});
+
+test('a date is live only for its length, then it is over', async () => {
+  const { b, invite, act, seen, store } = await dating();
+  const { id } = (await invite()).body.date;
+  const at = async (minutesAgo) => {
+    await store.setMany('dates', { dateId: id }, { startAt: new Date(Date.now() - minutesAgo * 60_000) });
+    return (await seen(b))[0].state;
+  };
+  expect(await at(1)).toBe('missed');
+  expect((await act(b, id, 'answer', { accept: true, version: 1 })).status).toBe(400);
+  await store.setMany('dates', { dateId: id }, { status: 'accepted' });
+  expect([await at(-1), await at(1), await at(16)]).toEqual(['accepted', 'live', 'past']);
+  await store.setMany('dates', { dateId: id }, { expires: new Date(Date.now() - 1) });
+  expect(await seen(b)).toHaveLength(0);
+});
+
+test('dates stay between the two people, and end with a block or a deleted account', async () => {
+  const { api, a, b, codes, invite, act, seen, store } = await dating();
+  const { id } = (await invite()).body.date;
+  const other = { ...person, email: 'other@example.com' };
+  await api.post('/auth/register').send({ ...signup, ...other });
+  const { token } = (await api.post('/auth/verify').send({ ...other, code: codes.at(-1) })).body;
+  const stranger = { auth: bearer(token) };
+  expect(await seen(stranger)).toHaveLength(0);
+  expect((await act(stranger, id, 'cancel', { version: 1 })).status).toBe(404);
+  expect((await api.get('/profile/export').set(b.auth)).body.virtualDates).toHaveLength(1);
+  await api.post(`/block/${b.id}`).set(a.auth);
+  expect([...await seen(a), ...await seen(b)]).toHaveLength(0);
+  expect((await act(b, id, 'answer', { accept: true, version: 1 })).status).toBe(404);
+  await store.deleteAccount(b.id);
+  expect(await store.find('dates', {})).toHaveLength(0);
+});
+
+// An agreed date that is open for a video call now.
+async function calling() {
+  const ctx = await dating();
+  const { api, a, b, invite, act, store } = ctx;
+  const { id } = (await invite({ activity: 'video' })).body.date;
+  const call = (who, path, body) => api.post(`/calls/${id}/${path}`).set(who.auth).send(body);
+  const agree = async () => {
+    await act(b, id, 'answer', { accept: true, version: 1 });
+    await store.setMany('dates', { dateId: id }, { startAt: new Date(Date.now() - 60_000) });
+  };
+  const enter = async (who) => (await call(who, 'join')).body.session;
+  return { ...ctx, id, call, agree, enter, a, b };
+}
+const note = (type, to) => ({ id: 'one', for: to, type, sdp: 'v=0' });
+
+test('a call opens only for an agreed date, from 5 minutes before until its end', async () => {
+  const { b, id, call, agree, store } = await calling();
+  await store.setMany('dates', { dateId: id }, { startAt: new Date(Date.now() + 60_000) });
+  expect((await call(b, 'join')).body.errorCode).toBe('CALL_OVER'); // invited, not accepted
+  await agree();
+  const at = async (minutes) => {
+    await store.setMany('dates', { dateId: id }, { startAt: new Date(Date.now() + minutes * 60_000) });
+    const { status, body } = await call(b, 'join');
+    return body.errorCode ?? status;
+  };
+  expect([await at(6), await at(4), await at(-29), await at(-31)]).toEqual(['CALL_EARLY', 200, 200, 'CALL_OVER']);
+});
+
+test('two people are introduced, and each can see when the other is there', async () => {
+  const { a, b, call, agree, enter, seen, store } = await calling();
+  await agree();
+  expect((await seen(b))[0].call).toEqual({ waiting: false });
+  const first = (await call(a, 'join')).body;
+  expect(first).toMatchObject({ starts: true, relayOnly: false, iceServers: [] });
+  expect((await seen(b))[0].call).toEqual({ waiting: true });
+  expect((await call(a, 'sync', { session: first.session })).body.partner).toBeNull();
+  const second = await enter(b);
+  await call(a, 'sync', { session: first.session, signal: note('offer', second) });
+  expect((await call(b, 'sync', { session: second })).body.partner).toEqual({ session: first.session, signal: note('offer', second) });
+  expect((await call(b, 'sync', { session: second, signal: { ...note('offer', 'x'), sdp: 'x'.repeat(24_001) } })).status).toBe(400);
+  // Joining again elsewhere replaces the first place.
+  const moved = await enter(a);
+  expect((await call(a, 'sync', { session: first.session })).body.errorCode).toBe('CALL_MOVED');
+  expect((await call(b, 'sync', { session: second })).body.partner).toEqual({ session: moved, signal: null });
+  await store.setMany('calls', { session: moved }, { seenAt: new Date(Date.now() - 16_000) });
+  expect((await call(b, 'sync', { session: second })).body.partner).toBeNull();
+  await call(b, 'leave', { session: second });
+  expect((await call(a, 'sync', { session: moved })).body.partner).toBeNull();
+});
+
+test('a stranger cannot join, and a block or cancelled date ends the call', async () => {
+  const { api, a, b, id, codes, call, agree, enter, act, store } = await calling();
+  await agree();
+  const other = { ...person, email: 'other@example.com' };
+  await api.post('/auth/register').send({ ...signup, ...other });
+  const { token } = (await api.post('/auth/verify').send({ ...other, code: codes.at(-1) })).body;
+  expect((await call({ auth: bearer(token) }, 'join')).status).toBe(404);
+  const session = await enter(a);
+  await enter(b);
+  await act(b, id, 'cancel', { version: 2 });
+  expect((await call(a, 'sync', { session })).body.errorCode).toBe('CALL_OVER');
+  await store.setMany('dates', { dateId: id }, { status: 'accepted' });
+  await api.post(`/report/${a.id}`).set(b.auth).send({ reason: 'Harassment' });
+  expect((await call(a, 'sync', { session })).status).toBe(404);
+  await call(a, 'leave', { session });
+  await store.deleteAccount(b.id);
+  expect(await store.find('calls', {})).toHaveLength(0);
+});
+
+test('video calls need the relay on the live site, and never fall back to a direct call', async () => {
+  const live = { NODE_ENV: 'production', MONGODB_URI: 'mongodb://x', JWT_SECRET: 'x'.repeat(32) };
+  expect(loadConfig(live).videoOn).toBe(false);
+  expect(loadConfig({ ...live, TURN_KEY_ID: 'key', TURN_KEY_SECRET: '' }).videoOn).toBe(false);
+  const config = loadConfig({ ...live, TURN_KEY_ID: 'key', TURN_KEY_SECRET: 'secret' });
+  expect([config.videoOn, config.callRelay]).toEqual([true, true]);
+
+  const { a, id, store, agree } = await calling();
+  await agree();
+  const off = request(createApp({ config: { ...loadConfig({ NODE_ENV: 'test' }), videoOn: false }, store }));
+  expect((await off.post(`/calls/${id}/join`).set(a.auth)).body.errorCode).toBe('VIDEO_OFF');
+  expect((await off.get('/dates').set(a.auth)).body).toMatchObject({ videoOn: false, dates: [{ call: null }] });
+  expect((await off.post('/dates').set(a.auth).send({ with: '2', activity: 'video', startAt: inHours(1) })).body.message).toMatch('not available');
+
+  const real = globalThis.fetch;
+  const asked = [];
+  let answer = { ok: false, status: 500 };
+  globalThis.fetch = async (url, options) => { asked.push([url, options]); return answer; };
+  const quiet = console.error;
+  console.error = () => {};
+  try {
+    const on = request(createApp({ config: { ...loadConfig({ NODE_ENV: 'test' }), callRelay: true, turnKeyId: 'key', turnKeySecret: 'secret' }, store }));
+    expect((await on.post(`/calls/${id}/join`).set(a.auth)).body.errorCode).toBe('VIDEO_OFF');
+    answer = { ok: true, json: async () => ({ iceServers: [{ urls: ['stun:stun.cloudflare.com:3478'] },
+      { urls: ['turn:turn.cloudflare.com:3478?transport=udp', 'turn:turn.cloudflare.com:53?transport=udp'], username: 'u', credential: 'c' }] }) };
+    expect((await on.post(`/calls/${id}/join`).set(a.auth)).body).toMatchObject({ relayOnly: true,
+      iceServers: [{ urls: ['turn:turn.cloudflare.com:3478?transport=udp'], username: 'u', credential: 'c' }] });
+    expect(asked[1][0]).toContain('/keys/key/credentials/generate-ice-servers');
+    expect(JSON.parse(asked[1][1].body).ttl).toBeLessThanOrEqual(30 * 60);
+    answer = { ok: true, json: async () => ({ iceServers: [] }) };
+    await expect(createRelay(config)(100)).rejects.toThrow('no servers');
+  } finally {
+    globalThis.fetch = real;
+    console.error = quiet;
+  }
+});
+
 // Who may use each route. A new route fails this test until it is added here.
 const ACCESS = {
   'auth.js /auth': { public: ['POST /register', 'POST /verify', 'POST /login', 'POST /resend', 'POST /forgot', 'POST /reset', 'GET /options'],
     member: ['GET /me', 'POST /password', 'POST /renew', 'POST /confirm', 'POST /confirm/send', 'POST /sign-out-everywhere', 'POST /delete'] },
-  'profile.js /profile': { member: ['GET /', 'PUT /', 'PUT /dna', 'PUT /photo', 'PUT /privacy', 'GET /export'] },
+  'profile.js /profile': { member: ['GET /', 'PUT /', 'PUT /dna', 'PUT /photo', 'PUT /privacy', 'GET /export', 'GET /cities'] },
+  'dates.js /dates': { member: ['GET /', 'POST /', 'PUT /:id', 'POST /:id/answer', 'POST /:id/cancel'] },
   'social.js ': { member: ['GET /discover', 'GET /members/:id', 'POST /interest/:id', 'GET /connections', 'GET /messages/:id', 'POST /messages/:id',
     'POST /block/:id', 'GET /blocks', 'DELETE /block/:id', 'POST /report/:id', 'GET /photo/:id'] },
   'social.js /mod': { moderator: ['GET /queue', 'POST /profiles/:id', 'POST /reports/:from/:to', 'GET /members', 'POST /members/:id'] },
+  'calls.js /calls': { member: ['POST /:id/join', 'POST /:id/sync', 'POST /:id/leave'] },
   'plans.js /plans': { public: ['GET /shared/:token'], member: ['GET /', 'POST /', 'PUT /:id', 'POST /:id/check-in', 'DELETE /:id'] },
   'admin.js /admin': { admin: ['GET /audit', 'GET /alerts', 'POST /members/:id/role'] },
 };
 test('every route checks the role', async () => {
   const { api, a, store } = await couple();
   const listed = Object.entries(ACCESS).flatMap(([key, levels]) => Object.values(levels).flat().map((r) => `${key.split(' ')[0]} ${r}`));
-  const written = ['auth.js', 'profile.js', 'social.js', 'plans.js', 'admin.js'].flatMap((file) =>
+  const written = ['auth.js', 'profile.js', 'social.js', 'plans.js', 'dates.js', 'calls.js', 'admin.js'].flatMap((file) =>
     [...readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8').matchAll(/router\.(get|post|put|delete)\('([^']+)'/g)]
       .map(([, verb, path]) => `${file} ${verb.toUpperCase()} ${path}`));
   expect(listed.sort()).toEqual(written.sort());

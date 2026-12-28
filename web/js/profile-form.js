@@ -10,7 +10,8 @@ export function drawFields(profile) {
   $('fields').innerHTML = `
     <fieldset><legend>What are you here for?</legend><div class="row" id="intents">${chips(INTENTIONS)}</div></fieldset>
     <div class="pair"><div><label for="fn">First name</label><input id="fn" maxlength="40" autocomplete="given-name"></div>
-    <div><label for="city">City (approximate only)</label><input id="city" maxlength="60"></div></div>
+    <div><label for="city">City (approximate only)</label><input id="city" maxlength="60" list="cities" autocomplete="off" aria-describedby="city-hint"><datalist id="cities"></datalist>
+    <small id="city-hint">Start typing and choose from the list, so we can match you by distance. Not there? Enter the nearest large town.</small></div></div>
     <div class="pair"><div><label for="gender">I am a</label><select id="gender">${choices(['Woman', 'Man'])}</select></div>
     <div><label for="meet">I would like to meet</label><select id="meet">${choices(['Women', 'Men', 'Everyone'])}</select></div></div>
     <fieldset><legend>Interests (up to 5)</legend><div class="row" id="interests">${chips(INTERESTS)}</div></fieldset>
@@ -18,6 +19,16 @@ export function drawFields(profile) {
     <small id="bio-hint">Up to 300 characters. Leave out phone numbers and social media names.</small>
     <label for="ph">${profile?.hasPhoto ? 'Change your photo' : 'Your photo'}</label><input id="ph" type="file" accept="image/jpeg,image/png" aria-describedby="ph-hint">
     <small id="ph-hint">One clear photo of you. JPG or PNG, up to 5 MB.</small>`;
+  let typing;
+  $('city').addEventListener('input', () => {
+    clearTimeout(typing);
+    typing = setTimeout(async () => {
+      const q = $('city').value.trim();
+      const { cities } = q.length > 1 ? await api(`/profile/cities?${new URLSearchParams({ q })}`).catch(() => ({ cities: [] })) : { cities: [] };
+      if (q !== $('city').value.trim()) return; // they kept typing
+      $('cities').replaceChildren(...cities.map((c) => { const o = document.createElement('option'); o.value = c; return o; }));
+    }, 250);
+  });
   if (!profile) return;
   for (const [id, key] of [['fn', 'firstName'], ['city', 'city'], ['gender', 'gender'], ['meet', 'meet'], ['bio', 'bio']]) $(id).value = profile[key] ?? '';
   for (const [id, key] of [['intents', 'intentions'], ['interests', 'interests']]) {
