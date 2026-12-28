@@ -371,6 +371,81 @@ test('email settings', async () => {
   await expect(createMailer(loadConfig(live))('a@b.co', '123456')).rejects.toThrow('Email is off');
 });
 
+const HOUR = 3_600_000;
+const inHours = (n) => new Date(Date.now() + n * HOUR).toISOString();
+async function planned() {
+  const ctx = await couple();
+  const { api, a, b } = ctx;
+  const plan = { with: b.id, place: 'Cafe One, Ikeja', contact: 'Mum', showName: true, meetAt: inHours(2), homeBy: inHours(5), zone: 'Africa/Lagos' };
+  const create = (changes) => api.post('/plans').set(a.auth).send({ ...plan, ...changes });
+  const early = (await create()).status;
+  await api.post(`/interest/${b.id}`).set(a.auth).send({ liked: true });
+  await api.post(`/interest/${a.id}`).set(b.auth).send({ liked: true });
+  return { ...ctx, plan, create, early, shared: (token) => api.get(`/plans/shared/${token}`) };
+}
+
+test('a meeting plan needs a connection and sensible times', async () => {
+  const { create, early } = await planned();
+  expect(early).toBe(400);
+  expect((await create({ homeBy: inHours(1) })).status).toBe(400);
+  expect((await create({ homeBy: inHours(27) })).status).toBe(400);
+  expect((await create({ meetAt: inHours(-3), homeBy: inHours(-1) })).status).toBe(400);
+  expect((await create({ meetAt: inHours(24 * 91), homeBy: inHours(24 * 91 + 2) })).status).toBe(400);
+  expect((await create({ zone: 'Mars/Base' })).status).toBe(400);
+  expect((await create({ phone: '0800' })).status).toBe(400);
+  for (let i = 0; i < 5; i += 1) expect((await create()).status).toBe(201);
+  expect((await create()).status).toBe(400);
+});
+
+test('a trusted contact follows the plan by its link and sees nothing more', async () => {
+  const { api, a, create, shared, plan } = await planned();
+  const { id, token } = (await create()).body.plan;
+  expect(token).toMatch(/^[\w-]{43}$/);
+  const res = await shared(token);
+  expect(res.headers['cache-control']).toBe('no-store');
+  expect(res.body.plan).toEqual({ firstName: 'A', meeting: 'B', place: plan.place, contact: 'Mum', meetAt: plan.meetAt, homeBy: plan.homeBy,
+    zone: 'Africa/Lagos', arrivedAt: null, homeAt: null, state: 'planned' });
+  expect((await shared(`${token.slice(0, -1)}!`)).status).toBe(404);
+  const step = async (name) => { await api.post(`/plans/${id}/check-in`).set(a.auth).send({ step: name }); return (await shared(token)).body.plan.state; };
+  expect([await step('arrived'), await step('home'), await step('not-home'), await step('planned')]).toEqual(['arrived', 'home', 'arrived', 'planned']);
+  const rest = { ...plan, with: undefined };
+  await api.put(`/plans/${id}`).set(a.auth).send({ ...rest, showName: false, place: 'Cafe Two' });
+  expect((await shared(token)).body.plan).toMatchObject({ place: 'Cafe Two', meeting: null });
+  await api.delete(`/plans/${id}`).set(a.auth);
+  expect((await shared(token)).status).toBe(404);
+});
+
+test('only the person who made a plan can see or change it', async () => {
+  const { api, a, b, create, plan } = await planned();
+  const { id } = (await create()).body.plan;
+  const rest = { ...plan, with: undefined };
+  expect((await api.get('/plans').set(b.auth)).body.plans).toHaveLength(0);
+  expect((await api.put(`/plans/${id}`).set(b.auth).send(rest)).status).toBe(404);
+  expect((await api.post(`/plans/${id}/check-in`).set(b.auth).send({ step: 'home' })).status).toBe(404);
+  expect((await api.delete(`/plans/${id}`).set(b.auth)).status).toBe(404);
+  const mine = (await api.get('/profile/export').set(a.auth)).body.meetingPlans;
+  expect([mine.length, mine[0].place, mine[0].token]).toEqual([1, plan.place, undefined]);
+  expect((await api.get('/profile/export').set(b.auth)).body.meetingPlans).toHaveLength(0);
+});
+
+test('a late plan says so, outlives a block or the other account, and expires', async () => {
+  const { api, a, b, create, shared, store } = await planned();
+  const { id, token } = (await create()).body.plan;
+  await store.put('plans', { planId: id }, { meetAt: new Date(Date.now() - 3 * HOUR), homeBy: new Date(Date.now() - HOUR) });
+  expect((await shared(token)).body.plan.state).toBe('late');
+  await api.post(`/block/${b.id}`).set(a.auth);
+  await store.deleteAccount(b.id);
+  expect((await shared(token)).body.plan).toMatchObject({ state: 'late', meeting: 'B' });
+  await api.post(`/plans/${id}/check-in`).set(a.auth).send({ step: 'home' });
+  const [row] = await store.find('plans', { planId: id });
+  expect(row.expires - row.homeAt).toBe(24 * HOUR);
+  await store.put('plans', { planId: id }, { expires: new Date(Date.now() - 1) });
+  expect((await shared(token)).status).toBe(404);
+  await create();
+  await store.deleteAccount(a.id);
+  expect(await store.find('plans', { owner: a.id })).toHaveLength(0);
+});
+
 // Who may use each route. A new route fails this test until it is added here.
 const ACCESS = {
   'auth.js /auth': { public: ['POST /register', 'POST /verify', 'POST /login', 'POST /resend', 'POST /forgot', 'POST /reset', 'GET /options'],
@@ -379,12 +454,13 @@ const ACCESS = {
   'social.js ': { member: ['GET /discover', 'GET /members/:id', 'POST /interest/:id', 'GET /connections', 'GET /messages/:id', 'POST /messages/:id',
     'POST /block/:id', 'GET /blocks', 'DELETE /block/:id', 'POST /report/:id', 'GET /photo/:id'] },
   'social.js /mod': { moderator: ['GET /queue', 'POST /profiles/:id', 'POST /reports/:from/:to', 'GET /members', 'POST /members/:id'] },
+  'plans.js /plans': { public: ['GET /shared/:token'], member: ['GET /', 'POST /', 'PUT /:id', 'POST /:id/check-in', 'DELETE /:id'] },
   'admin.js /admin': { admin: ['GET /audit', 'GET /alerts', 'POST /members/:id/role'] },
 };
 test('every route checks the role', async () => {
   const { api, a, store } = await couple();
   const listed = Object.entries(ACCESS).flatMap(([key, levels]) => Object.values(levels).flat().map((r) => `${key.split(' ')[0]} ${r}`));
-  const written = ['auth.js', 'profile.js', 'social.js', 'admin.js'].flatMap((file) =>
+  const written = ['auth.js', 'profile.js', 'social.js', 'plans.js', 'admin.js'].flatMap((file) =>
     [...readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8').matchAll(/router\.(get|post|put|delete)\('([^']+)'/g)]
       .map(([, verb, path]) => `${file} ${verb.toUpperCase()} ${path}`));
   expect(listed.sort()).toEqual(written.sort());

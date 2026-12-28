@@ -23,6 +23,7 @@ export function memoryStore() {
       profiles.delete(id);
       photos.delete(id);
       for (const name of ['interests', 'blocks', 'messages']) tables[name] = rows(name).filter((r) => r.from !== id && r.to !== id);
+      tables.plans = rows('plans').filter((r) => r.owner !== id);
       rows('reports').filter((r) => r.to === id).forEach((r) => { r.open = false; });
       accounts.delete(id);
     },

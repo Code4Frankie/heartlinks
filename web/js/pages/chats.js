@@ -33,7 +33,8 @@ async function openChat(m, me) {
     $('talk').replaceChildren(el('p', 'Choose a conversation to open it.', 'empty'));
     drawPeople((await showUnread()).members);
   });
-  head.append(back, title, report);
+  const meet = link('Plan a safe meeting', `/safe-meeting/?with=${m.id}`, 'meet');
+  head.append(back, title, meet, report);
   const warning = el('p', 'Never send money to someone you have not met. ', 'warn');
   const tap = el('button', 'Report', 'tap');
   tap.type = 'button';

@@ -31,9 +31,9 @@ const Photo = mongoose.model('Photo', new mongoose.Schema({
   userId: { type: String, required: true, unique: true }, data: Buffer,
 }, { timestamps: true }));
 
-const table = (name, fields, index) => {
+const table = (name, fields, ...indexes) => {
   const schema = new mongoose.Schema(fields, { versionKey: false });
-  schema.index(index);
+  indexes.forEach((index) => schema.index(...[index].flat()));
   return mongoose.model(name, schema);
 };
 const tables = {
@@ -41,6 +41,10 @@ const tables = {
   blocks: table('Block', { from: String, to: String }, { from: 1, to: 1 }),
   reports: table('Report', { from: String, to: String, reason: String, open: Boolean }, { open: 1 }),
   messages: table('Message', { pair: String, from: String, to: String, text: String, read: Boolean, at: Date }, { pair: 1, at: 1 }),
+  // MongoDB deletes a plan by itself once `expires` has passed.
+  plans: table('Plan', { planId: String, owner: String, with: String, withName: String, token: String, place: String, contact: String, showName: Boolean,
+    meetAt: Date, homeBy: Date, zone: String, arrivedAt: Date, homeAt: Date, expires: Date },
+  { owner: 1 }, { token: 1 }, [{ expires: 1 }, { expireAfterSeconds: 0 }]),
 };
 
 const plain = (doc) => (doc ? { ...doc, id: String(doc._id) } : null);
@@ -61,6 +65,7 @@ export async function mongoStore(uri) {
       await Promise.all([
         Profile.deleteOne({ userId: id }), Photo.deleteOne({ userId: id }),
         ...['interests', 'blocks', 'messages'].map((name) => tables[name].deleteMany(either)),
+        tables.plans.deleteMany({ owner: id }),
         tables.reports.updateMany({ to: id }, { $set: { open: false } }),
       ]);
       await Account.findByIdAndDelete(id); // last, so a failed attempt can be repeated

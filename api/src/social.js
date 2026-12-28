@@ -16,14 +16,8 @@ const missing = (res) => res.status(404).json({ errorCode: 'NOT_FOUND', message:
 const pair = (a, b) => [a, b].sort().join(':');
 const age = (d) => Math.floor((Date.now() - new Date(d)) / 31_557_600_000);
 
-export function socialRoutes({ store, config }) {
-  const router = Router();
-  const audit = (req, action) => store.audit({ who: req.account.id, action, ip: req.ip });
-  const card = async (p) => ({
-    id: p.userId, firstName: p.firstName, city: p.hideCity ? null : p.city, bio: p.bio, intentions: p.intentions, interests: p.interests ?? [],
-    age: age((await store.findById(p.userId)).birthDate),
-  });
-  // The one place that decides whether two members may see each other.
+// The one place that decides whether two members may see each other.
+export function relations(store) {
   async function visible(me, id) {
     const [mine, theirs, account, blocked, blockedBy, reported] = await Promise.all([
       store.getProfile(me), store.getProfile(id), store.findById(id),
@@ -36,6 +30,17 @@ export function socialRoutes({ store, config }) {
   }
   const liked = async (from, to) => (await store.find('interests', { from, to }))[0]?.liked === true;
   const connected = async (a, b) => (await liked(a, b)) && (await liked(b, a));
+  return { visible, liked, connected };
+}
+
+export function socialRoutes({ store, config }) {
+  const router = Router();
+  const audit = (req, action) => store.audit({ who: req.account.id, action, ip: req.ip });
+  const card = async (p) => ({
+    id: p.userId, firstName: p.firstName, city: p.hideCity ? null : p.city, bio: p.bio, intentions: p.intentions, interests: p.interests ?? [],
+    age: age((await store.findById(p.userId)).birthDate),
+  });
+  const { visible, liked, connected } = relations(store);
 
   // A hidden profile can still be opened by people it is already connected to.
   const viewable = async (me, id) => {

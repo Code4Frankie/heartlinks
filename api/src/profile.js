@@ -63,9 +63,10 @@ export function profileRoutes({ store, config }) {
     message: { errorCode: 'TOO_MANY_REQUESTS', message: 'You can download your data 5 times an hour.' } });
   router.get('/export', exportLimit, async (req, res) => {
     const { id, email, birthDate } = req.account;
-    const [profile, photo, interests, blocks, reports, sent, received] = await Promise.all([
+    const [profile, photo, interests, blocks, reports, sent, received, plans] = await Promise.all([
       store.getProfile(id), store.getPhoto(id), store.find('interests', { from: id }), store.find('blocks', { from: id }),
       store.find('reports', { from: id }), store.find('messages', { from: id }), store.find('messages', { to: id }),
+      store.find('plans', { owner: id }),
     ]);
     await store.audit({ who: id, action: 'data_export', ip: req.ip });
     res.json({
@@ -73,6 +74,7 @@ export function profileRoutes({ store, config }) {
       choices: interests.map(({ to, liked }) => ({ to, liked })), blocked: blocks.map(({ to }) => to),
       reports: reports.map(({ to, reason }) => ({ to, reason })),
       messages: [...sent, ...received].sort((a, b) => a.at - b.at).map(({ from, to, text: body, at }) => ({ from, to, text: body, at })),
+      meetingPlans: plans.map(({ withName, place, contact, meetAt, homeBy, arrivedAt, homeAt }) => ({ withName, place, contact, meetAt, homeBy, arrivedAt, homeAt })),
       photoJpegBase64: photo?.toString('base64') ?? null,
     });
   });

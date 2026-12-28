@@ -111,6 +111,9 @@ input:not([type=checkbox]),textarea,select{width:100%;font:inherit;color:var(--i
 /* Date that can be typed or picked */
 .date{position:relative}.date input[type=date]{position:absolute;inset:auto 0 0 auto;width:52px;opacity:0;pointer-events:none}
 .date>#dob{padding-right:64px}.date button{position:absolute;right:5px;top:5px;width:46px;height:calc(100% - 10px);padding:9px;border:0;border-radius:9px;background:var(--tint);color:var(--link)}.date button:hover{background:var(--line)}.date svg{display:block;width:22px;height:22px;margin:auto}
+/* Password with an eye button */
+.secret{position:relative}.secret input{padding-right:58px!important}.secret input::-ms-reveal{display:none}
+.secret button{position:absolute;right:5px;top:5px;width:44px;height:calc(100% - 10px);margin:0!important;padding:9px;border:0;border-radius:9px;background:none;color:var(--link)}.secret button:hover{background:var(--tint)}.secret svg{display:block;width:22px;height:22px;margin:auto}
 .code{font-size:24px!important;letter-spacing:.3em}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--pink)}
 .go{width:100%;margin:24px 0 16px}
@@ -164,6 +167,14 @@ progress{width:100%;accent-color:var(--pink);margin-bottom:20px}
 .columns aside{position:sticky;top:104px}.columns .photo{border-radius:20px}
 .settings{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 .settings section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}.settings h2{font-size:1.25rem}.settings form button{margin-top:18px}
+/* Safe Meeting */
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,28px);margin-bottom:24px;max-width:760px;scroll-margin-top:96px}
+.plan.late{border:2px solid #d3322f}.plan.home{border-color:#1f8a5b}.plan.late .badge{background:#a4161a;color:#fff}.plan.home .badge{background:#17704a;color:#fff}
+.plan h2{font-size:1.35rem}.plan h3{font:600 1.05rem Poppins,system-ui,sans-serif;margin:28px 0 8px}.plan .row{margin:16px 0}.plan .row button,.plan .row .button{padding:10px 20px}.plan .go{margin-bottom:0}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:8px 20px;margin:12px 0 20px}.facts dt{color:var(--soft)}.facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.trio{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:0 16px}.plans{scroll-margin-top:96px}.talk-head .meet{margin-left:auto}.talk-head .meet+details{margin-left:0}
+.shared{max-width:800px}.shared h1{font-size:clamp(1.7rem,4vw,2.3rem)}.shared li{margin-bottom:8px}
+@media(max-width:560px){.trio{grid-template-columns:1fr 1fr}.trio>:first-child{grid-column:1/-1}}
 .person{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}.person button{padding:7px 16px}
 .chat{display:grid;grid-template-columns:320px 1fr;height:calc(100vh - 176px);min-height:460px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 #people{border-right:1px solid var(--line);overflow-y:auto}#people>p{padding:20px}

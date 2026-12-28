@@ -120,5 +120,27 @@ export function link(text, href, cls = '') {
   return a;
 }
 
+// Every password box gets an eye button that shows or hides what was typed.
+document.querySelectorAll('input[type=password]').forEach((input) => {
+  const box = el('div', '', 'secret');
+  const eye = el('button');
+  eye.type = 'button';
+  eye.setAttribute('aria-label', 'Show password');
+  eye.innerHTML = '<svg aria-hidden="true"><use></use></svg>';
+  const show = (on) => {
+    input.type = on ? 'text' : 'password';
+    eye.setAttribute('aria-pressed', String(on));
+    eye.title = on ? 'Hide password' : 'Show password';
+    eye.querySelector('use').setAttribute('href', `/assets/icons.svg#${on ? 'hide' : 'show'}`);
+  };
+  eye.addEventListener('click', () => { show(input.type === 'password'); });
+  input.form?.addEventListener('submit', () => show(false)); // hidden again before anything is sent
+  input.replaceWith(box);
+  box.append(input, eye);
+  input.autocapitalize = 'none';
+  input.spellcheck = false;
+  show(false);
+});
+
 // Keeps a copy of the pages so they still open without a connection. Members' data is never kept.
 navigator.serviceWorker?.register('/sw.js').catch(() => {});

@@ -17,6 +17,7 @@ On localhost the site talks to the local API, otherwise to the one set in `web/j
 `POST /auth/register`, `/auth/verify`, `/auth/login`, `/auth/password`, `GET /auth/me`, `GET /admin/audit`.
 V5 adds `/auth/resend`, `/auth/forgot`, `/auth/reset`, `/auth/renew`, `/auth/sign-out-everywhere` and `/auth/delete`.
 V5.1 adds `/members/:id`, `/profile/privacy`, `/profile/export`, `/mod/members` and `/admin/{alerts,members/:id/role}`.
+V5.4 adds `/plans` (Safe Meeting) and the public `/plans/shared/:token`.
 `tests/app.test.js` lists who may use each route; add new routes there.
 Locally, with no `MONGODB_URI`, data stays in memory and codes print in the terminal.
 Production needs `MONGODB_URI` and `JWT_SECRET`. `INVITE_CODES` and `RESEND_API_KEY` are no longer used.
@@ -27,6 +28,10 @@ To switch it on, set `BREVO_API_KEY` and `EMAIL_FROM` (a sender verified in Brev
 
 ## Opening screen
 The heart turns for 5 seconds when someone arrives, and again if they refresh the home page. Change `SECONDS` in `web/js/intro.js`.
+
+## Safe Meeting
+A member saves a plan at `/safe-meeting/` and sends the `/plan/#…` link to someone they trust, who needs no account. HeartLink sends no alerts itself.
+Plans delete themselves a day after a safe return, or 30 days after the home time (`api/src/plans.js`).
 
 ## Moderators
 `cd api && npm run set-role -- person@example.com moderator` (or `admin`), with `MONGODB_URI` in `api/.env`.

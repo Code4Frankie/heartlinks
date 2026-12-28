@@ -1,5 +1,6 @@
-import { $, el, link, run } from '../core.js';
+import { $, api, el, link, run } from '../core.js';
 import { showUnread, start } from '../member.js';
+import { shortTime } from '../plan.js';
 
 const REVIEW = {
   approved: 'Your profile is approved. Other members can see it.',
@@ -32,16 +33,23 @@ run($('sign-out'), async () => {
     body.replaceChildren(el('p', `Your profile is ${percent}% complete. Finish it so that a moderator can review it.`), bar, link('Finish my profile', '/welcome/', 'button'));
     return me.role === 'member' ? '' : 'You can use the moderation pages without a profile.';
   }
-  const { members, received } = await showUnread();
+  const [{ members, received }, { plans }] = await Promise.all([showUnread(), api('/plans').catch(() => ({ plans: [] }))]);
+  const next = plans.find((p) => p.state === 'late') ?? plans.find((p) => p.state !== 'home');
   const unread = members.reduce((sum, m) => sum + m.unread, 0);
   const tiles = el('div', '', 'tiles');
   tiles.append(
     tile('Discover', 'See who fits you best', '/discover/'),
     tile('Connections', received.length ? `${received.length} waiting for your answer` : `${members.length} mutual`, '/connections/'),
     tile('Messages', unread ? `${unread} new` : 'Nothing new', '/chats/'),
+    tile('Safe Meeting', next ? `${next.withName}, ${shortTime(next.meetAt, next.zone)}` : 'Share your plan with someone you trust', '/safe-meeting/'),
     tile('Safety', 'Report, block and stay safe', '/safety-centre/'),
   );
   body.replaceChildren(el('p', REVIEW[profile.status], 'note'));
+  if (next?.state === 'late' || next?.state === 'arrived' || (next && new Date(next.meetAt) <= new Date())) {
+    const note = el('p', next.state === 'late' ? `Are you home from meeting ${next.withName}? ${next.contact}'s link says you have not checked in. ` : `You are meeting ${next.withName}. Remember to check in. `, 'note');
+    note.append(link('Check in', '/safe-meeting/'));
+    body.prepend(note);
+  }
   if (profile.hidden) body.append(el('p', 'Your profile is hidden. You can show it again in Settings.', 'note'));
   body.append(profile.status === 'approved' ? link('Find your match', '/discover/', 'button') : link('Open my profile', '/profile/', 'button'), tiles);
   return '';
