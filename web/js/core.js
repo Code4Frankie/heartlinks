@@ -87,10 +87,37 @@ export function photo(id, name = '') {
   return img;
 }
 
+// The Menu button on a phone, and the drop-down menus. A drop-down opens on hover, or with its arrow by click, tap or keyboard.
 export function menu() {
   const toggle = document.querySelector('.menu');
   toggle.addEventListener('click', () => {
     toggle.setAttribute('aria-expanded', String($('nav').classList.toggle('open')));
+  });
+  const groups = [...document.querySelectorAll('.group')];
+  const show = (group, on) => {
+    group.classList.toggle('open', on);
+    group.querySelector('.open[aria-expanded]').setAttribute('aria-expanded', String(on));
+  };
+  const closeOthers = (kept) => groups.forEach((g) => { if (g !== kept) show(g, false); });
+  const wide = matchMedia(`(min-width: ${document.body.classList.contains('member') ? 861 : 1001}px)`); // a phone's menu stays as the person left it
+  for (const group of groups) {
+    group.querySelector('.open[aria-expanded]').addEventListener('click', (event) => {
+      closeOthers(group);
+      const hovered = event.pointerType === 'mouse' && wide.matches; // the mouse has already opened it
+      show(group, hovered || !group.classList.contains('open'));
+    });
+    group.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse' && wide.matches) { closeOthers(group); show(group, true); } });
+    group.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse' && wide.matches) show(group, false); });
+    group.addEventListener('focusout', (event) => { if (wide.matches && event.relatedTarget && !group.contains(event.relatedTarget)) show(group, false); });
+  }
+  document.addEventListener('click', (event) => { if (wide.matches && !event.target.closest('.group')) closeOthers(); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = groups.find((g) => g.classList.contains('open'));
+    if (open) {
+      if (open.contains(document.activeElement)) open.querySelector('.open[aria-expanded]').focus();
+      show(open, false);
+    } else if ($('nav').classList.contains('open')) { toggle.click(); toggle.focus(); }
   });
 }
 

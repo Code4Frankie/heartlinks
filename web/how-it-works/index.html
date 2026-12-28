@@ -21,8 +21,41 @@
   <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav" aria-label="Main">
    <a href="/how-it-works/" aria-current="page">How it works</a>
-   <a href="/safety/">Safety</a>
-   <a href="/questions/">Questions</a>
+   <div class="group"><a href="/features/">Features</a><button class="open" type="button" aria-expanded="false" aria-controls="menu-features" aria-label="Features: show pages"><svg aria-hidden="true"><use href="/assets/icons.svg#chevron"></use></svg></button>
+    <ul class="drop cols" id="menu-features">
+     <li><a href="/features/compatibility-dna/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#dna"></use></svg><span><b>Compatibility DNA</b><small>Eight questions behind your score</small></span></a></li>
+     <li><a href="/features/chat/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#chat"></use></svg><span><b>Private chat</b><small>Opens when you both say yes</small></span></a></li>
+     <li><a href="/features/virtual-dates/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#calendar"></use></svg><span><b>Virtual dates</b><small>Spend time together from anywhere</small></span></a></li>
+     <li><a href="/features/safe-meeting/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg><span><b>Safe Meeting</b><small>Share your plan before you meet</small></span></a></li>
+     <li><a href="/features/reviewed-profiles/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg><span><b>Reviewed profiles</b><small>Checked by a person first</small></span></a></li>
+     <li><a href="/features/privacy-controls/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#hide"></use></svg><span><b>Privacy controls</b><small>Decide what others see</small></span></a></li>
+     <li><a href="/features/coming-soon/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#journey"></use></svg><span><b>Coming soon</b><small>What we are working on next</small></span></a></li>
+    </ul>
+   </div>
+   <div class="group"><a href="/looking-for/">Looking for</a><button class="open" type="button" aria-expanded="false" aria-controls="menu-looking-for" aria-label="Looking for: show pages"><svg aria-hidden="true"><use href="/assets/icons.svg#chevron"></use></svg></button>
+    <ul class="drop cols" id="menu-looking-for">
+     <li><a href="/looking-for/friendship/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#people"></use></svg><span><b>Friendship</b><small>New people, no pressure</small></span></a></li>
+     <li><a href="/looking-for/casual-dating/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cup"></use></svg><span><b>Casual dating</b><small>Get to know someone at ease</small></span></a></li>
+     <li><a href="/looking-for/serious-relationship/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#heart"></use></svg><span><b>Serious relationship</b><small>Something meant to last</small></span></a></li>
+     <li><a href="/looking-for/marriage/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ring"></use></svg><span><b>Marriage and life partners</b><small>Someone to build a home with</small></span></a></li>
+     <li><a href="/looking-for/companionship/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#match"></use></svg><span><b>Companionship</b><small>Good company, at any age</small></span></a></li>
+    </ul>
+   </div>
+   <div class="group"><a href="/safety/">Safety</a><button class="open" type="button" aria-expanded="false" aria-controls="menu-safety" aria-label="Safety: show pages"><svg aria-hidden="true"><use href="/assets/icons.svg#chevron"></use></svg></button>
+    <ul class="drop" id="menu-safety">
+     <li><a href="/safety/avoiding-scams/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#radar"></use></svg><span><b>Avoiding scams</b><small>Signs to look for, and what to do</small></span></a></li>
+     <li><a href="/safety/first-meeting/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg><span><b>Your first meeting</b><small>Before, during and after</small></span></a></li>
+     <li><a href="/safety/report-and-block/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#flag"></use></svg><span><b>Report or block</b><small>How it works and what happens next</small></span></a></li>
+     <li><a href="/safety/community-guidelines/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#book"></use></svg><span><b>Community guidelines</b><small>How we treat each other here</small></span></a></li>
+    </ul>
+   </div>
+   <div class="group"><a href="/help/">Help</a><button class="open" type="button" aria-expanded="false" aria-controls="menu-help" aria-label="Help: show pages"><svg aria-hidden="true"><use href="/assets/icons.svg#chevron"></use></svg></button>
+    <ul class="drop" id="menu-help">
+     <li><a href="/questions/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#question"></use></svg><span><b>Common questions</b><small>Quick answers about joining and using HeartLink</small></span></a></li>
+     <li><a href="/contact/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg><span><b>Contact us</b><small>Where to go with a problem</small></span></a></li>
+     <li><a href="/about/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#info"></use></svg><span><b>About HeartLink</b><small>What we are and who runs it</small></span></a></li>
+    </ul>
+   </div>
    <a class="signed-out" href="/sign-in/">Sign in</a>
    <a class="button signed-out" href="/join/">Join</a>
    <a class="button signed-in" href="/home/">Open HeartLink</a>
@@ -30,7 +63,7 @@
  </div>
 </header>
 <main id="content">
-<section class="title"><div class="inner"><h1>How it works</h1><p class="lead">Four steps from signing up to your first conversation.</p></div></section>
+<section class="title"><div class="inner"><nav class="crumbs" aria-label="You are here"><a href="/">Home</a><span aria-current="page">How it works</span></nav><h1>How it works</h1><p class="lead">Four steps from signing up to your first conversation.</p></div></section>
 <section class="inner block split top">
  <ol class="steps">
   <li><h2>Create your account</h2><p>Sign up with your email address and confirm you are 18 or older.</p></li>
@@ -42,7 +75,7 @@
 </section>
 <section class="band"><div class="inner block split top">
  <div><h2>What goes into a match score</h2>
-  <p>Each score compares your answers with the other person’s. Your intention counts the most. Other members see the score for each part, never the answers you gave.</p></div>
+  <p>Each score compares your answers with the other person’s. Your intention counts the most. Other members see the score for each part, never the answers you gave.</p><p><a href="/features/compatibility-dna/">More about Compatibility DNA</a></p></div>
  <table><thead><tr><th scope="col">Part</th><th scope="col">Share of the score</th></tr></thead><tbody>
   <tr><td>Intention</td><td>25%</td></tr><tr><td>Values</td><td>20%</td></tr><tr><td>Personality</td><td>15%</td></tr><tr><td>Lifestyle</td><td>15%</td></tr><tr><td>Interests</td><td>10%</td></tr><tr><td>Communication</td><td>10%</td></tr><tr><td>Distance between your cities</td><td>5%</td></tr>
  </tbody></table>
@@ -51,12 +84,13 @@
 </main>
 <footer class="site">
  <div class="inner">
-  <div><p class="brand">HeartLink</p><p>Meet. Connect. Discover.<br>For adults 18 and over.</p></div>
-  <nav aria-label="About HeartLink"><a href="/how-it-works/">How it works</a><a href="/safety/">Safety</a><a href="/questions/">Questions</a></nav>
-  <nav aria-label="Members"><a href="/join/">Create an account</a><a href="/sign-in/">Sign in</a><a href="/verify/">Enter a code</a></nav>
-  <nav aria-label="Legal"><a href="/terms/">Terms</a><a href="/privacy/">Privacy Notice</a></nav>
+  <div><p class="brand"><img src="/assets/logo.png" alt="" width="720" height="478">HeartLink</p><p>Meet. Connect. Discover.<br>For adults 18 and over.</p></div>
+  <nav aria-label="Features"><b>Features</b><a href="/features/compatibility-dna/">Compatibility DNA</a><a href="/features/chat/">Private chat</a><a href="/features/virtual-dates/">Virtual dates</a><a href="/features/safe-meeting/">Safe Meeting</a><a href="/features/reviewed-profiles/">Reviewed profiles</a><a href="/features/privacy-controls/">Privacy controls</a><a href="/features/coming-soon/">Coming soon</a></nav>
+  <nav aria-label="Looking for"><b>Looking for</b><a href="/looking-for/friendship/">Friendship</a><a href="/looking-for/casual-dating/">Casual dating</a><a href="/looking-for/serious-relationship/">Serious relationship</a><a href="/looking-for/marriage/">Marriage and life partners</a><a href="/looking-for/companionship/">Companionship</a></nav>
+  <nav aria-label="Safety"><b>Safety</b><a href="/safety/">Safety advice</a><a href="/safety/avoiding-scams/">Avoiding scams</a><a href="/safety/first-meeting/">Your first meeting</a><a href="/safety/report-and-block/">Report or block</a><a href="/safety/community-guidelines/">Community guidelines</a></nav>
+  <nav aria-label="HeartLink"><b>HeartLink</b><a href="/about/">About</a><a href="/how-it-works/">How it works</a><a href="/help/">Help</a><a href="/contact/">Contact us</a><a href="/join/">Create an account</a><a href="/sign-in/">Sign in</a></nav>
  </div>
- <p class="inner credit">© 2026 HeartLink. Developed by <a href="https://www.frankiecode.org.ng" target="_blank" rel="noopener">FrankieCode Solutions LTD</a></p>
+ <div class="inner credit"><p>© 2026 HeartLink. Developed by <a href="https://www.frankiecode.org.ng" target="_blank" rel="noopener">FrankieCode Solutions LTD</a></p><p><a href="/terms/">Terms</a><a href="/privacy/">Privacy Notice</a></p></div>
 </footer>
 </body>
 </html>

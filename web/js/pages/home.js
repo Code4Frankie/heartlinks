@@ -1,5 +1,5 @@
 import { $, api, el, link, run } from '../core.js';
-import { ACTIVITIES, callLink, when } from '../dates.js';
+import { ACTIVITIES, callLink, icon, when } from '../dates.js';
 import { showUnread, start } from '../member.js';
 import { shortTime } from '../plan.js';
 
@@ -9,9 +9,9 @@ const REVIEW = {
   rejected: 'Your profile was not approved. Open My profile to see why and change it.',
 };
 
-function tile(title, text, href) {
+function tile(title, text, href, name) {
   const a = link('', href);
-  a.append(el('b', title), text);
+  a.append(icon(name), el('b', title), text);
   return a;
 }
 
@@ -21,7 +21,7 @@ run($('sign-out'), async () => {
   const body = $('body');
   if (me.emailOn && !me.emailConfirmed) {
     const note = el('p', 'Please confirm your email address, so that you can reset your password if you forget it. ', 'note');
-    note.append(link('Confirm my email', '/settings/#confirm-email'));
+    note.append(link('Confirm my email', '/settings/email/'));
     body.before(note);
   }
   if (!ready) {
@@ -43,12 +43,12 @@ run($('sign-out'), async () => {
   const unread = members.reduce((sum, m) => sum + m.unread, 0);
   const tiles = el('div', '', 'tiles');
   tiles.append(
-    tile('Discover', 'See who fits you best', '/discover/'),
-    tile('Connections', received.length ? `${received.length} waiting for your answer` : `${members.length} mutual`, '/connections/'),
-    tile('Messages', unread ? `${unread} new` : 'Nothing new', '/chats/'),
-    tile('Virtual dates', asked.length ? `${asked.length} waiting for your answer` : date ? `${date.person.firstName}, ${when(date)}` : 'Spend time together from anywhere', '/dates/'),
-    tile('Safe Meeting', next ? `${next.withName}, ${shortTime(next.meetAt, next.zone)}` : 'Share your plan with someone you trust', '/safe-meeting/'),
-    tile('Safety', 'Report, block and stay safe', '/safety-centre/'),
+    tile('Discover', 'See who fits you best', '/discover/', 'compass'),
+    tile('Connections', received.length ? `${received.length} waiting for your answer` : `${members.length} mutual`, received.length ? '/connections/received/' : '/connections/', 'people'),
+    tile('Messages', unread ? `${unread} new` : 'Nothing new', '/chats/', 'chat'),
+    tile('Virtual dates', asked.length ? `${asked.length} waiting for your answer` : date ? `${date.person.firstName}, ${when(date)}` : 'Spend time together from anywhere', '/dates/', 'calendar'),
+    tile('Safe Meeting', next ? `${next.withName}, ${shortTime(next.meetAt, next.zone)}` : 'Share your plan with someone you trust', '/safe-meeting/', 'pin'),
+    tile('Safety', 'Report, block and stay safe', '/safety-centre/', 'shield'),
   );
   body.replaceChildren(el('p', REVIEW[profile.status], 'note'));
   if (next?.state === 'late' || next?.state === 'arrived' || (next && new Date(next.meetAt) <= new Date())) {
@@ -65,7 +65,7 @@ run($('sign-out'), async () => {
     note.append(link('Join in the chat', `/chats/?with=${date.person.id}`));
     body.prepend(note);
   }
-  if (profile.hidden) body.append(el('p', 'Your profile is hidden. You can show it again in Settings.', 'note'));
+  if (profile.hidden) body.append(el('p', 'Your profile is hidden. You can show it again in your privacy settings.', 'note'));
   body.append(profile.status === 'approved' ? link('Find your match', '/discover/', 'button') : link('Open my profile', '/profile/', 'button'), tiles);
   return '';
 });

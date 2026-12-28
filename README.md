@@ -28,6 +28,10 @@ Production needs `MONGODB_URI` and `JWT_SECRET`. `INVITE_CODES` and `RESEND_API_
 Until `BREVO_API_KEY` is set on Render, email is off: new members go straight in, their address is marked as not confirmed, and forgotten passwords can't be reset.
 To switch it on, set `BREVO_API_KEY` and `EMAIL_FROM` (a sender verified in Brevo, such as `HeartLink <hello@example.com>`). New members then need a code, and earlier ones are asked to confirm their address on their Home page.
 
+## Menus and pages
+The menus and footer are set in `tools/menus.mjs`. After a change there, or after adding a page, run `node tools/menus.mjs` from the project root. It writes them into every page and stops if a link has no page.
+To add a page, copy the folder of a similar one, change its text, and add its address to the lists at the top of that file.
+
 ## Opening screen
 The heart turns for 5 seconds when someone arrives, and again if they refresh the home page. Change `SECONDS` in `web/js/intro.js`.
 

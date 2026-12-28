@@ -2,19 +2,18 @@ import { $, el, link, photo, run } from '../core.js';
 import { choices, place } from '../match.js';
 import { showUnread, start } from '../member.js';
 
+// Mutual, Sent and Received are separate pages. Each one says which list it shows.
 const EMPTY = {
   members: 'No mutual connections yet. They appear here when you both say yes.',
   sent: 'You are not waiting for anyone.',
   received: 'Nobody is waiting for your answer.',
 };
-const buttons = [...document.querySelectorAll('[data-list]')];
-let lists;
-let current = 'members';
+const current = $('list').dataset.list;
 
-function draw() {
-  buttons.forEach((b) => {
-    b.setAttribute('aria-pressed', String(b.dataset.list === current));
-    b.textContent = `${{ members: 'Mutual', sent: 'Sent', received: 'Received' }[b.dataset.list]} (${lists[b.dataset.list].length})`;
+async function load() {
+  const lists = await showUnread();
+  document.querySelectorAll('[data-count]').forEach((tab) => {
+    tab.textContent = `${{ members: 'Mutual', sent: 'Sent', received: 'Received' }[tab.dataset.count]} (${lists[tab.dataset.count].length})`;
   });
   const people = lists[current].map((m) => {
     const row = el('div', '', 'person');
@@ -27,14 +26,9 @@ function draw() {
   });
   $('list').replaceChildren(...(people.length ? people : [el('p', EMPTY[current])]));
 }
-async function load() {
-  lists = await showUnread();
-  draw();
-}
 
 run($('sign-out'), async () => {
   await start({ setup: true });
   await load();
-  buttons.forEach((b) => b.addEventListener('click', () => { current = b.dataset.list; draw(); }));
   return '';
 });

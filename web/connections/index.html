@@ -19,36 +19,50 @@
  <div class="wide">
   <a class="brand" href="/home/"><img src="/assets/logo.png" alt="" width="720" height="478">HeartLink</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-  <p class="top"><a href="/questions/">Help</a><a id="who" href="/profile/">My profile</a></p>
+  <div class="top"><a href="/help/">Help</a>
+   <div class="group"><a id="who" href="/profile/">My profile</a><button class="open" type="button" aria-expanded="false" aria-controls="menu-you" aria-label="Your account: show pages"><svg aria-hidden="true"><use href="/assets/icons.svg#chevron"></use></svg></button>
+    <ul class="drop slim" id="menu-you">
+     <li><a href="/profile/"><svg aria-hidden="true"><use href="/assets/icons.svg#person"></use></svg>My profile</a></li>
+     <li><a href="/settings/"><svg aria-hidden="true"><use href="/assets/icons.svg#gear"></use></svg>Settings</a></li>
+     <li><a href="/settings/privacy/"><svg aria-hidden="true"><use href="/assets/icons.svg#hide"></use></svg>Privacy</a></li>
+     <li><button type="button" data-sign-out><svg aria-hidden="true"><use href="/assets/icons.svg#leave"></use></svg>Sign out</button></li>
+    </ul>
+   </div>
+  </div>
  </div>
 </header>
 <div class="shell">
 <nav id="nav" class="side" aria-label="Main">
- <a href="/home/">Home</a>
- <a href="/discover/">Discover</a>
- <a href="/connections/">Connections</a>
- <a href="/chats/">Messages <span id="unread" class="count" hidden></span></a>
- <a href="/profile/">My profile</a>
- <a href="/dates/">Virtual dates <span id="invited" class="count" hidden></span></a>
- <a href="/safe-meeting/">Safe Meeting</a>
- <a href="/safety-centre/">Safety</a>
- <a href="/settings/">Settings</a>
+ <a href="/home/"><svg aria-hidden="true"><use href="/assets/icons.svg#home"></use></svg>Home</a>
+ <a href="/discover/"><svg aria-hidden="true"><use href="/assets/icons.svg#compass"></use></svg>Discover</a>
+ <a href="/connections/" aria-current="page"><svg aria-hidden="true"><use href="/assets/icons.svg#people"></use></svg>Connections</a>
+ <div class="sub"><a href="/connections/" aria-current="page">Mutual</a><a href="/connections/sent/">Sent</a><a href="/connections/received/">Received</a></div>
+ <a href="/chats/"><svg aria-hidden="true"><use href="/assets/icons.svg#chat"></use></svg>Messages <span id="unread" class="count" hidden></span></a>
+ <p>Meeting</p>
+ <a href="/dates/"><svg aria-hidden="true"><use href="/assets/icons.svg#calendar"></use></svg>Virtual dates <span id="invited" class="count" hidden></span></a>
+ <a href="/safe-meeting/"><svg aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg>Safe Meeting</a>
+ <a href="/safety-centre/"><svg aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg>Safety</a>
+ <p>You</p>
+ <a href="/profile/"><svg aria-hidden="true"><use href="/assets/icons.svg#person"></use></svg>My profile</a>
+ <a href="/settings/"><svg aria-hidden="true"><use href="/assets/icons.svg#gear"></use></svg>Settings</a>
  <p data-staff hidden>Moderation</p>
- <a href="/moderate/" data-staff hidden>Queue and reports</a>
- <a href="/accounts/" data-staff hidden>Members</a>
- <a href="/alerts/" data-admin hidden>Alerts</a>
- <a href="/audit/" data-admin hidden>Audit log</a>
- <button id="sign-out" class="link" type="button">Sign out</button>
+ <a href="/moderate/" data-staff hidden><svg aria-hidden="true"><use href="/assets/icons.svg#scan"></use></svg>Profiles to review</a>
+ <a href="/reports/" data-staff hidden><svg aria-hidden="true"><use href="/assets/icons.svg#flag"></use></svg>Reports</a>
+ <a href="/accounts/" data-staff hidden><svg aria-hidden="true"><use href="/assets/icons.svg#people"></use></svg>Members</a>
+ <a href="/alerts/" data-admin hidden><svg aria-hidden="true"><use href="/assets/icons.svg#bell"></use></svg>Alerts</a>
+ <a href="/audit/" data-admin hidden><svg aria-hidden="true"><use href="/assets/icons.svg#book"></use></svg>Audit log</a>
+ <a class="phone" href="/help/"><svg aria-hidden="true"><use href="/assets/icons.svg#question"></use></svg>Help</a>
+ <button id="sign-out" type="button" data-sign-out><svg aria-hidden="true"><use href="/assets/icons.svg#leave"></use></svg>Sign out</button>
 </nav>
 <main id="content" class="app">
 <noscript><p class="note">HeartLink needs JavaScript for the members area.</p></noscript>
 <h1>Connections</h1>
-<p>Messages open only after you both say yes.</p>
-<div class="row filter-tabs" role="group" aria-label="Show"><button class="alt" type="button" data-list="members">Mutual</button><button class="alt" type="button" data-list="sent">Sent</button><button class="alt" type="button" data-list="received">Received</button></div>
-<div id="list" class="people"><p class="loading">Loading your connections…</p></div>
+<nav class="page-tabs" aria-label="Connections"><a href="/connections/" data-count="members" aria-current="page">Mutual</a><a href="/connections/sent/" data-count="sent">Sent</a><a href="/connections/received/" data-count="received">Received</a></nav>
+<p>People you both said yes to. You can message each other.</p>
+<div id="list" class="people" data-list="members"><p class="loading">Loading your connections…</p></div>
 <p id="msg" class="msg-line" role="status"></p>
 </main>
 </div>
-<nav class="tabs" aria-label="Shortcuts"><a href="/home/">Home</a><a href="/discover/">Discover</a><a href="/connections/">Links</a><a href="/chats/">Chat</a><a href="/profile/">Me</a></nav>
+<nav class="tabs" aria-label="Shortcuts"><a href="/home/"><svg aria-hidden="true"><use href="/assets/icons.svg#home"></use></svg>Home</a><a href="/discover/"><svg aria-hidden="true"><use href="/assets/icons.svg#compass"></use></svg>Discover</a><a href="/connections/" aria-current="page"><svg aria-hidden="true"><use href="/assets/icons.svg#people"></use></svg>Links</a><a href="/chats/"><svg aria-hidden="true"><use href="/assets/icons.svg#chat"></use></svg>Chat</a><a href="/profile/"><svg aria-hidden="true"><use href="/assets/icons.svg#person"></use></svg>Me</a></nav>
 </body>
 </html>

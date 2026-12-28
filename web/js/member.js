@@ -9,8 +9,7 @@ async function renew() {
 // Every members' page starts here: checks the sign-in, then fills in the header.
 export async function start({ setup = false } = {}) {
   menu();
-  document.querySelectorAll('#nav a, .tabs a').forEach((a) => { if (a.pathname === location.pathname) a.setAttribute('aria-current', 'page'); });
-  $('sign-out').addEventListener('click', () => { session.token = ''; clearOutbox(); location.replace('/'); });
+  document.querySelectorAll('[data-sign-out]').forEach((b) => b.addEventListener('click', () => { session.token = ''; clearOutbox(); location.replace('/'); }));
   if (!session.active) await toSignIn();
   await renew();
   setInterval(() => renew().catch(() => {}), 5 * 60_000);

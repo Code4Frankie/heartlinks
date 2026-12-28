@@ -18,7 +18,7 @@ export function safety(person, gone) {
     button('Block', async () => {
       await api(`/block/${person.id}`, 'POST');
       await gone();
-      return `${person.firstName} is blocked. You can undo this on your Safety page.`;
+      return `${person.firstName} is blocked. You can undo this in Safety, under Blocked people.`;
     }, 'alt'),
   );
   const body = el('div', '', 'report');

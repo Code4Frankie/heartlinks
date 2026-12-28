@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Delete account | HeartLink</title>
+<meta name="description" content="HeartLink members area.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#21063a">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="preload" as="image" href="/assets/logo.png">
+<link rel="stylesheet" href="/styles.css">
+<script src="/js/intro.js"></script>
+<script type="module" src="/js/pages/settings/delete-account.js"></script>
+</head>
+<body class="member">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+ <div class="wide">
+  <a class="brand" href="/home/"><img src="/assets/logo.png" alt="" width="720" height="478">HeartLink</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <div class="top"><a href="/help/">Help</a>
+   <div class="group"><a id="who" href="/profile/">My profile</a><button class="open" type="button" aria-expanded="false" aria-controls="menu-you" aria-label="Your account: show pages"><svg aria-hidden="true"><use href="/assets/icons.svg#chevron"></use></svg></button>
+    <ul class="drop slim" id="menu-you">
+     <li><a href="/profile/"><svg aria-hidden="true"><use href="/assets/icons.svg#person"></use></svg>My profile</a></li>
+     <li><a href="/settings/"><svg aria-hidden="true"><use href="/assets/icons.svg#gear"></use></svg>Settings</a></li>
+     <li><a href="/settings/privacy/"><svg aria-hidden="true"><use href="/assets/icons.svg#hide"></use></svg>Privacy</a></li>
+     <li><button type="button" data-sign-out><svg aria-hidden="true"><use href="/assets/icons.svg#leave"></use></svg>Sign out</button></li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</header>
+<div class="shell">
+<nav id="nav" class="side" aria-label="Main">
+ <a href="/home/"><svg aria-hidden="true"><use href="/assets/icons.svg#home"></use></svg>Home</a>
+ <a href="/discover/"><svg aria-hidden="true"><use href="/assets/icons.svg#compass"></use></svg>Discover</a>
+ <a href="/connections/"><svg aria-hidden="true"><use href="/assets/icons.svg#people"></use></svg>Connections</a>
+ <a href="/chats/"><svg aria-hidden="true"><use href="/assets/icons.svg#chat"></use></svg>Messages <span id="unread" class="count" hidden></span></a>
+ <p>Meeting</p>
+ <a href="/dates/"><svg aria-hidden="true"><use href="/assets/icons.svg#calendar"></use></svg>Virtual dates <span id="invited" class="count" hidden></span></a>
+ <a href="/safe-meeting/"><svg aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg>Safe Meeting</a>
+ <a href="/safety-centre/"><svg aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg>Safety</a>
+ <p>You</p>
+ <a href="/profile/"><svg aria-hidden="true"><use href="/assets/icons.svg#person"></use></svg>My profile</a>
+ <a href="/settings/" aria-current="true"><svg aria-hidden="true"><use href="/assets/icons.svg#gear"></use></svg>Settings</a>
+ <div class="sub"><a href="/settings/password/">Password</a><a href="/settings/email/">Email address</a><a href="/settings/devices/">Devices</a><a href="/settings/privacy/">Privacy</a><a href="/settings/my-data/">My data</a><a href="/settings/delete-account/" aria-current="page">Delete account</a></div>
+ <p data-staff hidden>Moderation</p>
+ <a href="/moderate/" data-staff hidden><svg aria-hidden="true"><use href="/assets/icons.svg#scan"></use></svg>Profiles to review</a>
+ <a href="/reports/" data-staff hidden><svg aria-hidden="true"><use href="/assets/icons.svg#flag"></use></svg>Reports</a>
+ <a href="/accounts/" data-staff hidden><svg aria-hidden="true"><use href="/assets/icons.svg#people"></use></svg>Members</a>
+ <a href="/alerts/" data-admin hidden><svg aria-hidden="true"><use href="/assets/icons.svg#bell"></use></svg>Alerts</a>
+ <a href="/audit/" data-admin hidden><svg aria-hidden="true"><use href="/assets/icons.svg#book"></use></svg>Audit log</a>
+ <a class="phone" href="/help/"><svg aria-hidden="true"><use href="/assets/icons.svg#question"></use></svg>Help</a>
+ <button id="sign-out" type="button" data-sign-out><svg aria-hidden="true"><use href="/assets/icons.svg#leave"></use></svg>Sign out</button>
+</nav>
+<main id="content" class="app">
+<noscript><p class="note">HeartLink needs JavaScript for the members area.</p></noscript>
+<p class="up"><a href="/settings/">Settings</a></p>
+<h1>Delete account</h1>
+<section class="sheet"><p>Need a break instead? You can <a href="/settings/privacy/">hide your profile</a> and come back later.</p><p>This removes your profile, photo, answers and chats straight away. It can’t be undone.</p><form id="delete" novalidate>
+  <label for="del">Your password</label><input id="del" type="password" autocomplete="current-password" required>
+  <button class="danger">Delete my account</button></form></section>
+<p id="msg" class="msg-line" role="status"></p>
+</main>
+</div>
+<nav class="tabs" aria-label="Shortcuts"><a href="/home/"><svg aria-hidden="true"><use href="/assets/icons.svg#home"></use></svg>Home</a><a href="/discover/"><svg aria-hidden="true"><use href="/assets/icons.svg#compass"></use></svg>Discover</a><a href="/connections/"><svg aria-hidden="true"><use href="/assets/icons.svg#people"></use></svg>Links</a><a href="/chats/"><svg aria-hidden="true"><use href="/assets/icons.svg#chat"></use></svg>Chat</a><a href="/profile/"><svg aria-hidden="true"><use href="/assets/icons.svg#person"></use></svg>Me</a></nav>
+</body>
+</html>
